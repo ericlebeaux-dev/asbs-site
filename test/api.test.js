@@ -660,7 +660,8 @@ test("honeypot and too-fast intake or vendor posts look successful but are not s
       notes: "A real note.",
     });
     assert.equal(real.status, 201);
-    assert.equal(real.data.hubspot.status, 200);
+    assert.equal(real.data.hubspot.skipped, true);
+    assert.equal(real.data.hubspot.status, 0);
 
     const vendorBot = await api(ctx.base, "POST", "/api/vendors", {
       legalName: "Bot Supply",
@@ -685,7 +686,110 @@ test("honeypot and too-fast intake or vendor posts look successful but are not s
     assert.equal(emails.includes("rushed.intake@example.com"), false);
     assert.equal(emails.includes("bot.vendor@example.com"), false);
     assert.equal(emails.includes("real.intake@example.com"), true);
-    assert.equal(hubspotCalls, 1);
+    assert.equal(hubspotCalls, 0);
+  } finally {
+    await ctx.stop();
+  }
+});
+
+test("three intake requests stay three records and a retry does not alert again", async () => {
+  const notices = [];
+  let hubspotCalls = 0;
+  const ctx = await start({
+    env: {
+      HUBSPOT_INTAKE_ENABLED: "1",
+      HUBSPOT_PORTAL_ID: "247883336",
+      HUBSPOT_FORM_GUID: "2f694034-1873-43f6-b6f8-f57264d7c5f8",
+    },
+    mailer: {
+      configured: true,
+      owner: "owner@example.com",
+      async notify(submission) {
+        notices.push(submission.email);
+        return { sent: false, customerSent: false, ownerSent: true };
+      },
+    },
+    hubspotFetch: async () => {
+      hubspotCalls += 1;
+      return new Response("{}", { status: 200 });
+    },
+  });
+  try {
+    const ids = [
+      "11111111-1111-4111-8111-111111111111",
+      "22222222-2222-4222-8222-222222222222",
+      "33333333-3333-4333-8333-333333333333",
+    ];
+    const saved = [];
+    for (const id of ids) {
+      const response = await api(ctx.base, "POST", "/api/intake", {
+        ...customer({ email: "same.person@example.com", phone: "" }),
+        serviceInterest: "contracting-readiness",
+        clientSubmissionId: id,
+      });
+      assert.equal(response.status, 201);
+      assert.equal(response.data.replay, false);
+      assert.equal(response.data.durable, true);
+      assert.match(response.data.message, /Request received\. Reference /);
+      assert.doesNotMatch(response.data.message, /promptly|business day/i);
+      saved.push(response.data.leadId);
+    }
+    assert.equal(new Set(saved).size, 3);
+    const replay = await api(ctx.base, "POST", "/api/intake", {
+      ...customer({ email: "same.person@example.com", phone: "" }),
+      serviceInterest: "operations",
+      notes: "This retry must not create another alert.",
+      clientSubmissionId: ids[0],
+    });
+    assert.equal(replay.status, 200);
+    assert.equal(replay.data.replay, true);
+    assert.equal(replay.data.leadId, saved[0]);
+    assert.equal(notices.length, 3);
+    assert.equal(hubspotCalls, 3);
+
+    const viewed = await api(ctx.base, "POST", "/api/events", {
+      name: "intake_view",
+      path: "/intake.html",
+      viewport: "mobile",
+      meta: {
+        id: "intake",
+        sessionId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        source: "newsletter",
+        email: "leak-check@example.net",
+        notes: "please call",
+      },
+    });
+    assert.equal(viewed.status, 204);
+    await api(ctx.base, "POST", "/api/events", {
+      name: "intake_view",
+      path: "/intake.html",
+      viewport: "mobile",
+      meta: { id: "intake", sessionId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+    });
+    await api(ctx.base, "POST", "/api/events", {
+      name: "consult_cta_click",
+      path: "/services.html",
+      viewport: "desktop",
+      meta: { id: "consult_cta" },
+    });
+    const blocked = await api(ctx.base, "POST", "/api/events", {
+      name: "qualified_lead",
+      path: "/",
+      viewport: "desktop",
+      meta: { id: "qualified" },
+    });
+    assert.equal(blocked.status, 400);
+
+    const login = await api(ctx.base, "POST", "/api/auth/login", { password: "test-dashboard-password" });
+    const cookie = login.headers.get("set-cookie").split(";")[0];
+    const dash = await api(ctx.base, "GET", "/api/dashboard", null, { cookie });
+    const leads = dash.data.leads.filter((lead) => lead.email === "same.person@example.com");
+    assert.equal(leads.length, 3);
+    assert.equal(dash.data.report.website.acceptedIntakes, 3);
+    assert.equal(dash.data.report.website.intakeSessions, 1);
+    assert.equal(dash.data.report.website.consultCtaClicks, 1);
+    assert.equal(JSON.stringify(dash.data).includes("leak-check@example.net"), false);
+    assert.equal(JSON.stringify(dash.data).includes("please call"), false);
   } finally {
     await ctx.stop();
   }

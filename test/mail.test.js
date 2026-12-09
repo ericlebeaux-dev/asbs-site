@@ -58,6 +58,7 @@ function gmailEnv(extra = {}) {
     GOOGLE_CLIENT_SECRET: "secret",
     GOOGLE_GMAIL_REFRESH_TOKEN: "gmail-token",
     GOOGLE_REFRESH_TOKEN: "calendar-token",
+    ASBS_NOTIFY_EMAIL: "americanstandardsolutions@gmail.com",
     ...extra,
   };
 }
@@ -139,6 +140,22 @@ test("a failed Gmail send does not throw", async () => {
   assert.equal(result.reason, "send_failed");
   assert.equal(sentMessages(calls).length, 1);
   assert.match(sentMessages(calls)[0], /To: americanstandardsolutions@gmail.com/);
+});
+
+test("mail stays off unless the owner names a recipient", async () => {
+  let called = false;
+  const fetchImpl = async () => {
+    called = true;
+    throw new Error("network should not be used");
+  };
+  const mailer = mailerFromEnv(gmailEnv({ ASBS_NOTIFY_EMAIL: "" }), fetchImpl);
+  assert.equal(mailer.configured, true);
+  assert.equal(mailer.owner, "");
+  const result = await mailer.notify({ kind: "intake", email: "visitor@example.com", summaryLines: [] });
+  assert.equal(result.sent, false);
+  assert.equal(result.ownerSent, false);
+  assert.equal(result.reason, "not_configured");
+  assert.equal(called, false);
 });
 
 test("mail stays off unless the business Gmail refresh token is set", async () => {

@@ -39,8 +39,9 @@ test("NIGP suggestions stay empty and the site bundle has no NIGP catalog", () =
   }).join("\n");
   assert.equal(bundle.includes("nigpTitles"), false);
   assert.equal(bundle.includes("NIGP_CODES"), false);
-  assert.match(fs.readFileSync(path.join(root, "assets/js/forms.js"), "utf8"), /SUGGEST_WAIT = 250/);
-  assert.match(fs.readFileSync(path.join(root, "intake.html"), "utf8"), /name="code_description"/);
+  assert.equal(fs.readFileSync(path.join(root, "intake.html"), "utf8").includes("suggest.js"), false);
+  assert.equal(fs.readFileSync(path.join(root, "intake.html"), "utf8").includes('name="code_description"'), false);
+  assert.match(fs.readFileSync(path.join(root, "codes.html"), "utf8"), /does not copy/);
   assert.equal(fs.readFileSync(path.join(root, "intake.html"), "utf8").includes('name="uei"'), false);
   assert.equal(fs.readFileSync(path.join(root, "intake.html"), "utf8").includes("budgetRange"), false);
   assert.match(fs.readFileSync(path.join(root, "docs/CODE_SOURCES.md"), "utf8"), /createNigpProvider|nigp` is disabled/);

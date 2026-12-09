@@ -89,10 +89,16 @@ test("HubSpot retries once after a timeout or 5xx and does not retry a 4xx", asy
   const saved = intake({ name: "Ada Lovelace", email: "ada@example.com", notes: "Hello" });
   const logs = [];
   let timeouts = 0;
+  const enabled = {
+    HUBSPOT_INTAKE_ENABLED: "1",
+    HUBSPOT_PORTAL_ID: HUBSPOT_PORTAL_ID,
+    HUBSPOT_FORM_GUID: HUBSPOT_FORM_GUID,
+  };
   const timeoutResult = await submitIntakeToHubSpot({
     intake: saved,
     leadId: LEAD_ID,
     submittedAt: SUBMITTED,
+    env: enabled,
     timeoutMs: 20,
     log: (entry) => logs.push(entry),
     fetchImpl: (_url, init) => new Promise((resolve, reject) => {
@@ -119,6 +125,7 @@ test("HubSpot retries once after a timeout or 5xx and does not retry a 4xx", asy
     intake: saved,
     leadId: LEAD_ID,
     submittedAt: SUBMITTED,
+    env: enabled,
     log: (entry) => logs.push(entry),
     fetchImpl: async () => {
       serverErrors += 1;
@@ -133,6 +140,7 @@ test("HubSpot retries once after a timeout or 5xx and does not retry a 4xx", asy
     intake: saved,
     leadId: LEAD_ID,
     submittedAt: SUBMITTED,
+    env: enabled,
     log: (entry) => logs.push(entry),
     fetchImpl: async () => {
       rejected += 1;
@@ -167,6 +175,9 @@ test("a HubSpot failure still saves the intake and records hubspotStatus", async
       ASBS_ENV: "staging",
       ASBS_DASHBOARD_PASSWORD: "test-dashboard-password",
       ASBS_SESSION_SECRET: "test-session-secret",
+      HUBSPOT_INTAKE_ENABLED: "1",
+      HUBSPOT_PORTAL_ID: HUBSPOT_PORTAL_ID,
+      HUBSPOT_FORM_GUID: HUBSPOT_FORM_GUID,
     },
   });
   app.server.listen(0, "127.0.0.1");

@@ -9,9 +9,18 @@ Environment: staging / production
 ## Website
 
 - Page views recorded by the ASBS server: ____________
-- Consultation and contact clicks recorded by the server: ____________
+- Consultation CTA clicks (`consult_cta_click`): ____________
+- Intake sessions (unique `sessionId` on `intake_view`; if none, the raw event count): ____________
+- Intake starts: ____________
+- Intake submit success events: ____________
+- Intake submit error events, by coarse class only: ____________
+- Accepted intake records (new records; a retried submission id is not a new record): ____________
+- Conversion = accepted intake records / intake sessions. Under 100 intake sessions, call the rate directional.
 - Mobile / tablet / desktop mix from those events: ____________
+- Qualified leads marked in the pipeline (`qualified_lead`): ____________
+- Consultations completed in the pipeline (`consultation_completed`): ____________
 - Google Analytics: not connected until a measurement ID is added. Do not copy a number from memory.
+- Do not put form text, names, emails, or phone numbers in this scorecard.
 
 ## Pipeline
 

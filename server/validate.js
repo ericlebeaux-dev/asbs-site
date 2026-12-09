@@ -142,14 +142,24 @@ export function requireConsent(body) {
   }
 }
 
-function contactBase(body) {
+const SUBMISSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export function cleanSubmissionId(value) {
+  if (value == null || value === "") return "";
+  const text = cleanText(value, 80, { label: "Request reference" });
+  if (!text) return "";
+  if (!SUBMISSION_ID.test(text)) throw httpError(400, "The request reference was not valid.", ["Request reference"]);
+  return text.toLowerCase();
+}
+
+function contactBase(body, { phoneRequired = true } = {}) {
   assertNoSensitiveKeys(body);
   rejectHoneypot(body);
   requireConsent(body);
   return {
     name: cleanText(body.name, 120, { required: true, label: "Name" }),
     email: cleanEmail(body.email),
-    phone: cleanPhone(body.phone),
+    phone: phoneRequired ? cleanPhone(body.phone) : optionalPhone(body.phone),
     organization: cleanText(body.organization, 160, { required: true, label: "Business name" }),
     consent: true,
     consentAt: new Date().toISOString(),
@@ -159,14 +169,15 @@ function contactBase(body) {
 function intakeLocation(body) {
   const city = cleanText(body.businessCity, 80);
   const state = cleanText(body.businessState, 40);
+  const based = cleanText(body.based, 120);
+  if (!city && !state && !based) return { businessCity: "", businessState: "" };
   if (city && state) return { businessCity: city, businessState: state };
   if (city || state) throw httpError(400, "Enter both a city and a state.", ["Where the business is based"]);
-  const based = cleanText(body.based, 120, { required: true, label: "Where the business is based" });
   const comma = based.lastIndexOf(",");
   const parsedCity = comma > 0 ? based.slice(0, comma).trim() : "";
   const parsedState = comma > 0 ? based.slice(comma + 1).trim() : "";
   if (!parsedCity || !parsedState || parsedCity.length > 80 || parsedState.length > 40) {
-    throw httpError(400, "Enter a city and state, such as Katy, TX.", ["Where the business is based"]);
+    throw httpError(400, "Enter a city and state, such as Dallas, TX.", ["Where the business is based"]);
   }
   return { businessCity: parsedCity, businessState: parsedState };
 }
@@ -328,7 +339,7 @@ export function cleanDocumentKind(value) {
 }
 
 export function validateIntake(body) {
-  const contact = contactBase(body);
+  const contact = contactBase(body, { phoneRequired: false });
   const contracting = assertContracting(cleanList(
     body.contractingLevel,
     ["federal", "state", "local", "none", "unsure"],
