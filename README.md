@@ -16,7 +16,7 @@ Open <http://127.0.0.1:8787/>. The server listens on `127.0.0.1` unless `ASBS_HO
 
 `npm test` runs the Node test suite. It does not call Google and it does not send email.
 
-Confirmation email is sent only when `GOOGLE_GMAIL_REFRESH_TOKEN` is set and `ASBS_NOTIFY_EMAIL` names the recipient. Neither is set in git. That token is separate from the calendar refresh token. See `docs/EMAIL_SETUP.md` and `docs/LEAD_DELIVERY.md`. A failed send does not undo a saved form. HubSpot and Google Sheets stay off until their variables are set. The local JSON file is not durable on Render.
+Owner alerts go to `info@americanstandardbusinesssolutions.com` once `GOOGLE_GMAIL_REFRESH_TOKEN` is set. That token is not in git. HubSpot and live sheet rows use the values in `.env.example` and still need their secrets on the server. See `docs/LEAD_DELIVERY.md`. A failed send does not undo a saved form. The local JSON file is not durable on Render.
 
 ## What is intentionally off
 

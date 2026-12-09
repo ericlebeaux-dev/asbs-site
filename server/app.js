@@ -1039,7 +1039,7 @@ function intakeResponse(saved, mail, sheetResult, hubspotResult, ctx) {
 function receipt(base, mail) {
   const extra = mail?.sent
     ? " A confirmation email was sent to you."
-    : " Someone will reach out promptly.";
+    : " This does not set a response time.";
   return `${base}${extra}`;
 }
 

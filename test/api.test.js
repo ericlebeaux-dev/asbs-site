@@ -5,6 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { clientIp, createApp, loadConfig } from "../server/app.js";
+import { mailerFromEnv } from "../server/mail.js";
+import { sheetsFromEnv } from "../server/sheets.js";
 
 const NOW = "2026-10-26T12:00:00.000Z";
 
@@ -19,7 +21,7 @@ function disconnectedCalendar() {
   };
 }
 
-async function start({ env = {}, calendar = disconnectedCalendar(), password = "test-dashboard-password", mailer, hubspotFetch, hubspotTimeoutMs, hubspotLog } = {}) {
+async function start({ env = {}, calendar = disconnectedCalendar(), password = "test-dashboard-password", mailer, sheets, hubspotFetch, hubspotTimeoutMs, hubspotLog } = {}) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "asbs-"));
   const app = createApp({
     dataDir,
@@ -30,6 +32,7 @@ async function start({ env = {}, calendar = disconnectedCalendar(), password = "
     ...(hubspotTimeoutMs ? { hubspotTimeoutMs } : {}),
     ...(hubspotLog ? { hubspotLog } : {}),
     ...(mailer ? { mailer } : {}),
+    ...(sheets ? { sheets } : {}),
     env: {
       ASBS_ENV: "staging",
       ASBS_DASHBOARD_PASSWORD: password,
@@ -367,7 +370,8 @@ test("a quote is saved when confirmation email throws", async () => {
     assert.equal(quote.status, 201);
     assert.equal(quote.data.email.sent, false);
     assert.match(quote.data.message, /quote request was received/i);
-    assert.match(quote.data.message, /Someone will reach out promptly/);
+    assert.match(quote.data.message, /does not set a response time/);
+    assert.doesNotMatch(quote.data.message, /promptly|business day/i);
     assert.doesNotMatch(quote.data.message, /confirmation email was sent/i);
 
     const refused = await api(ctx.base, "POST", "/api/quotes", {
@@ -790,6 +794,83 @@ test("three intake requests stay three records and a retry does not alert again"
     assert.equal(dash.data.report.website.consultCtaClicks, 1);
     assert.equal(JSON.stringify(dash.data).includes("leak-check@example.net"), false);
     assert.equal(JSON.stringify(dash.data).includes("please call"), false);
+  } finally {
+    await ctx.stop();
+  }
+});
+
+test("HubSpot, owner email, and live sheet rows fire once and a retry is quiet", async () => {
+  const calls = [];
+  const fetchImpl = async (url, options = {}) => {
+    calls.push({ href: String(url), body: options.body ? String(options.body) : "" });
+    if (String(url).includes("oauth2.googleapis.com")) {
+      return new Response(JSON.stringify({ access_token: "test-token", expires_in: 3600 }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    return new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  const env = {
+    GOOGLE_CLIENT_ID: "client",
+    GOOGLE_CLIENT_SECRET: "secret",
+    GOOGLE_GMAIL_REFRESH_TOKEN: "gmail-token",
+    GOOGLE_SHEETS_REFRESH_TOKEN: "sheets-token",
+    SHEETS_LIBRARY_ID: "sheet-id",
+    SHEETS_LIVE_WRITES: "1",
+    ASBS_NOTIFY_EMAIL: "info@americanstandardbusinesssolutions.com",
+    HUBSPOT_INTAKE_ENABLED: "1",
+    HUBSPOT_PORTAL_ID: "247883336",
+    HUBSPOT_FORM_GUID: "2f694034-1873-43f6-b6f8-f57264d7c5f8",
+  };
+  const ctx = await start({
+    env,
+    mailer: mailerFromEnv(env, fetchImpl),
+    sheets: sheetsFromEnv(env, fetchImpl),
+    hubspotFetch: async (url, options = {}) => {
+      calls.push({ href: String(url), body: options.body ? String(options.body) : "", hubspot: true });
+      return new Response("{}", { status: 200 });
+    },
+  });
+  const submissionId = "55555555-5555-4555-8555-555555555555";
+  const payload = {
+    ...customer({ organization: "Plain Example Co" }),
+    serviceInterest: "contracting-readiness",
+    clientSubmissionId: submissionId,
+  };
+  try {
+    const first = await api(ctx.base, "POST", "/api/intake", payload);
+    assert.equal(first.status, 201);
+    assert.equal(first.data.replay, false);
+    assert.equal(first.data.durable, true);
+    assert.equal(first.data.hubspot.ok, true);
+    assert.equal(first.data.sheets.written, true);
+    const replay = await api(ctx.base, "POST", "/api/intake", payload);
+    assert.equal(replay.status, 200);
+    assert.equal(replay.data.replay, true);
+    assert.equal(replay.data.leadId, first.data.leadId);
+    const sends = calls.filter((call) => call.href.includes("/messages/send"));
+    const sheets = calls.filter((call) => call.href.includes("sheets.googleapis.com") && call.href.includes(":append"));
+    const hubspot = calls.filter((call) => call.hubspot);
+    assert.equal(sends.length, 1);
+    const raw = JSON.parse(sends[0].body).raw;
+    const pad = raw.length % 4 === 0 ? "" : "=".repeat(4 - (raw.length % 4));
+    const notice = Buffer.from(raw.replace(/-/g, "+").replace(/_/g, "/") + pad, "base64").toString("utf8");
+    assert.match(notice, /To: info@americanstandardbusinesssolutions.com/);
+    assert.doesNotMatch(notice, /promptly|business day/i);
+    assert.equal(sheets.length, 1);
+    assert.match(sheets[0].body, /Plain Example Co/);
+    assert.doesNotMatch(sheets[0].body, /\[TEST\]/);
+    assert.equal(hubspot.length, 1);
+    assert.match(hubspot[0].href, /247883336\/2f694034-1873-43f6-b6f8-f57264d7c5f8/);
+    const example = fs.readFileSync(path.join(path.resolve("."), ".env.example"), "utf8");
+    assert.match(example, /^ASBS_NOTIFY_EMAIL=info@americanstandardbusinesssolutions\.com$/m);
+    assert.match(example, /^HUBSPOT_INTAKE_ENABLED=1$/m);
+    assert.match(example, /^HUBSPOT_PORTAL_ID=247883336$/m);
+    assert.match(example, /^HUBSPOT_FORM_GUID=2f694034-1873-43f6-b6f8-f57264d7c5f8$/m);
+    assert.match(example, /^SHEETS_LIVE_WRITES=1$/m);
+    assert.match(example, /^GOOGLE_GMAIL_REFRESH_TOKEN=$/m);
+    assert.match(example, /^GOOGLE_SHEETS_REFRESH_TOKEN=$/m);
   } finally {
     await ctx.stop();
   }

@@ -1,27 +1,27 @@
-# Owner decisions still open
+# Owner decisions
 
-This branch does not deploy, merge, or send live notifications.
+This branch does not deploy, merge, send live mail, or write to HubSpot or Google Sheets.
 
-## Lead path
+## Decided December 9, 2026
 
-See `docs/LEAD_DELIVERY.md`. The recipient, the HubSpot form, the sheet, and whether `asbs-staging` is the production receiver are unset on purpose.
+- Lead alerts: `info@americanstandardbusinesssolutions.com` (`ASBS_NOTIFY_EMAIL`).
+- System of record: HubSpot portal `247883336`, form `2f694034-1873-43f6-b6f8-f57264d7c5f8`, with `HUBSPOT_INTAKE_ENABLED=1`.
+- Google Sheet rows are live (`SHEETS_LIVE_WRITES=1`) on spreadsheet `11sOtEsVOixlTSWpqMEHWz9lcewtume7-QM6a0W2DqNY`.
+- No reply-time promise anywhere on the public site or in confirmation mail.
 
-## Engagements indexing
+The exact Render values, including which secrets still have to be typed in, are in `docs/LEAD_DELIVERY.md`. They are also the non-secret lines in `.env.example`. Nothing has been saved on the Render service.
 
-`packages.html` (Engagements) stays `noindex, nofollow`, and it stays out of `sitemap.xml`. That may be deliberate or accidental. Do not change it until the owner says the page should be indexed. The public offer on that page is still a free consultation followed by a written agreement. It does not list prices.
+## Still open
 
-## Proof
+- Whether `asbs-staging.onrender.com` stays the form host for the production domain.
+- Engagements (`packages.html`) stays `noindex, nofollow` and out of the sitemap until the owner says otherwise.
+- A permissioned case example. The markup slot is in the home page source with `data-proof-slot="case-example"` and `hidden`, so visitors do not see it.
+- Any service beyond the four already published: growth and expansion, business readiness, government opportunities, and commercial opportunities.
 
-The home page shows a generic 30–60–90 sample and an empty case-example card. A client logo, quote, metric, or case needs the owner's permission before it is published. Registrations (UEI, CAGE, Texas CMBL, Texas Veteran-Owned Business) stay below that section and are not offered as performance proof.
+## Photography
 
-## Services list
-
-The public services are the four already on the site: growth and expansion, business readiness, government opportunities, and commercial opportunities. Websites, SEO, marketing, and advertising were not added. If those are active offers, the owner has to name the deliverables before they appear.
-
-## Reply time
-
-No page promises a reply window. The earlier "one to two business days" line was removed from the contact page and the thank-you page. Put a window back only after the owner sets one.
+Stock photos are credited in `docs/IMAGE_CREDITS.md`. They are not ASBS clients, staff, testimonials, or results.
 
 ## Measurement
 
-`docs/WEEKLY_REPORT_TEMPLATE.md` defines the funnel. A 14–28 day baseline cannot start until this branch is on a host that is actually receiving traffic and the events have been checked. Fewer than 100 intake sessions in a comparison window is directional.
+`docs/WEEKLY_REPORT_TEMPLATE.md` defines the funnel. A 14–28 day baseline starts only after this branch is on a host that receives traffic. Fewer than 100 intake sessions in a comparison window is directional.

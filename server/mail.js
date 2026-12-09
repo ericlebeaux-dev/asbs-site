@@ -108,7 +108,7 @@ export function buildMessages(submission, { customerSent = true, customerConfirm
     ? "The time is no longer held. Call us if you would like another time."
     : submission.kind === "intake"
       ? "This note confirms the request was received. It does not reserve a time, and it does not set a response window."
-      : "Someone will reach out promptly.";
+      : "This note confirms we received your request. It does not set a response time.";
   const customerText = [
     "Thank you for reaching out to American Standard Business Solutions.",
     "",

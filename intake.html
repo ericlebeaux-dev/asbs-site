@@ -45,8 +45,14 @@
 <main id="main">
   <section class="section intake-section">
     <div class="wrap narrow-form">
+      <picture class="photo-frame intake-banner">
+        <source type="image/avif" srcset="assets/img/stock/notes-480.avif 480w, assets/img/stock/notes-900.avif 900w" sizes="(min-width: 800px) 42rem, 100vw">
+        <source type="image/webp" srcset="assets/img/stock/notes-480.webp 480w, assets/img/stock/notes-900.webp 900w" sizes="(min-width: 800px) 42rem, 100vw">
+        <img src="assets/img/stock/notes-480.webp" width="900" height="600" alt="A person writes notes beside a notebook and a mug. Stock photograph, not an ASBS workspace." fetchpriority="high" decoding="async">
+      </picture>
       <p class="eyebrow">No charge</p>
       <h1 id="intakeHeading">Request a free consultation</h1>
+      <p class="welcome-note">You're welcome here. The consultation is free, and there is no obligation to continue.</p>
       <p>Four details and your consent. Phone and location are optional. This request does not hire ASBS, reserve a time, or authorize a registration, a bid, or a purchase. Office hours are Monday–Friday, 8:00 a.m.–5:00 p.m. Central. Do not include a Social Security number, a password, a bank account, or an identity document.</p>
       <div id="formAlert" role="status" aria-live="polite" hidden></div>
       <form id="intakeForm" class="form-card" novalidate>

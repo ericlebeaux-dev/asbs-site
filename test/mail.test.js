@@ -23,7 +23,8 @@ test("confirmation and owner notice name the request and keep the cancellation c
   assert.match(messages.customer.text, /Thank you for reaching out to American Standard Business Solutions/);
   assert.match(messages.customer.text, /Tuesday, October 27, 2026 at 9:00 AM CDT/);
   assert.match(messages.customer.text, /Cancellation code: secret-code/);
-  assert.match(messages.customer.text, /Someone will reach out promptly/);
+  assert.match(messages.customer.text, /does not set a response time/);
+  assert.doesNotMatch(messages.customer.text, /promptly|business day/i);
   assert.match(messages.customer.text, /Eric LeBeaux\nAmerican Standard Business Solutions\n\(281\) 954-5167/);
   assert.equal(messages.customer.subject, "Thank you for contacting American Standard Business Solutions");
   assert.equal(messages.owner.to, "americanstandardsolutions@gmail.com");
