@@ -147,7 +147,7 @@
         result.appendChild(clear);
       } else {
         var lead = document.createElement("p");
-        lead.textContent = "Areas to work on, from the items already described on this site:";
+        lead.textContent = "Areas to work on:";
         var list = document.createElement("ul");
         missing.forEach(function (label) {
           var li = document.createElement("li");

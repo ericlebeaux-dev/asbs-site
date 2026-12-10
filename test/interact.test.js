@@ -10,6 +10,7 @@ const css = fs.readFileSync("assets/css/site.css", "utf8");
 
 test("the home picker uses existing services and prefills a real intake topic", () => {
   assert.match(home, /What do you need help with\?/);
+  assert.match(home, /Pick the one closest to where you are\./);
   assert.match(home, /role="radiogroup"/);
   const choices = [...home.matchAll(/data-choice="([^"]+)"/g)].map((match) => match[1]);
   assert.deepEqual(choices, ["growth", "readiness", "government", "commercial", "pursue"]);
@@ -35,7 +36,13 @@ test("the roadmap is a keyboard tablist and keeps the phase 3 limit", () => {
 
 test("the self-check stays on the page and the FAQ uses existing answers", () => {
   assert.match(home, /Are you ready to pursue government contracts\?/);
+  assert.match(home, /Five yes-or-no questions about registrations, a capability narrative, capacity, paperwork, and insurance and bonding\./);
   assert.match(home, /This is a self-check, not advice/);
+  assert.match(home, /<h2>Common questions<\/h2>/);
+  assert.match(interact, /Areas to work on:/);
+  assert.equal(home.includes("already described"), false);
+  assert.equal(home.includes("from this site"), false);
+  assert.equal(interact.includes("already described"), false);
   assert.equal((home.match(/<fieldset>/g) || []).length, 5);
   assert.match(home, /data-self-check-run/);
   assert.match(home, /onsubmit="return false"/);
