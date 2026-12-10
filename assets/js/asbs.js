@@ -220,7 +220,7 @@
       if (!tracked) return;
       var href = tracked.getAttribute("href") || "";
       var trackId = tracked.getAttribute("data-track") || "";
-      var toIntake = /(^|\/)intake\.html$/.test(href);
+      var toIntake = /(^|\/)intake\.html(?:[?#]|$)/.test(href);
       if (trackId === "consult_cta" || tracked.classList.contains("nav-cta") || (toIntake && tracked.classList.contains("button"))) {
         track("consult_cta_click", { id: trackId || "consult_cta" });
       } else if (trackId) {

@@ -74,7 +74,7 @@
     <div class="hero-scrim" aria-hidden="true"></div>
     <div class="wrap">
       <p class="eyebrow">Veteran-led consulting · Greater Houston · San Antonio · Austin · DFW</p>
-      <h1>Get your small business ready to compete for government contracts.</h1>
+      <h1>Let's get your small business ready to compete for government contracts.</h1>
       <p class="lede">We'll help you see if you're ready, find contracts that fit, and decide what's worth bidding.</p>
       <p>Growing the business, or looking at a commercial bid, starts the same way. You stay in charge of every decision.</p>
       <div class="hero-actions">
@@ -86,10 +86,55 @@
     </div>
   </section>
 
-  <section class="section" id="purpose">
+  <section class="section" id="help" data-reveal>
+    <div class="wrap">
+      <p class="eyebrow">Start here</p>
+      <h2 id="help-label">What do you need help with?</h2>
+      <p class="narrow">Choose one. The summary is the same work already described on this site.</p>
+      <div class="choice-set" data-picker>
+        <div class="choice-row" role="radiogroup" aria-labelledby="help-label">
+          <button type="button" role="radio" data-choice="growth" aria-checked="true">Growth and expansion</button>
+          <button type="button" role="radio" data-choice="readiness" aria-checked="false" tabindex="-1">Business readiness</button>
+          <button type="button" role="radio" data-choice="government" aria-checked="false" tabindex="-1">Government opportunities</button>
+          <button type="button" role="radio" data-choice="commercial" aria-checked="false" tabindex="-1">Commercial opportunities</button>
+          <button type="button" role="radio" data-choice="pursue" aria-checked="false" tabindex="-1">Pursue or pass</button>
+        </div>
+        <p class="sr-only" data-picker-status aria-live="polite"></p>
+        <div class="choice-panels">
+          <article class="choice-panel card" data-panel="growth">
+            <h3>Growth and expansion</h3>
+            <p>Clarify where you are trying to go, what is in the way, and which move is worth making next.</p>
+            <p class="actions"><a class="button" href="intake.html?topic=operations" data-track="consult_cta">Request a free consultation</a></p>
+          </article>
+          <article class="choice-panel card" data-panel="readiness">
+            <h3>Business readiness</h3>
+            <p>See whether registrations, past performance, capacity, and paperwork are far enough along for the work you want.</p>
+            <p class="actions"><a class="button" href="intake.html?topic=supply-chain" data-track="consult_cta">Request a free consultation</a></p>
+          </article>
+          <article class="choice-panel card" data-panel="government">
+            <h3>Government opportunities</h3>
+            <p>Review federal, state, or local notices with you and record a practical pursue-or-pass reason. You submit in your own name.</p>
+            <p class="actions"><a class="button" href="intake.html?topic=contracting-readiness" data-track="consult_cta">Request a free consultation</a></p>
+          </article>
+          <article class="choice-panel card" data-panel="commercial">
+            <h3>Commercial opportunities</h3>
+            <p>Review private-sector bids and customer opportunities you are considering. The same pursue-or-pass discipline, without a promise of an award.</p>
+            <p class="actions"><a class="button" href="intake.html?topic=procurement-consulting" data-track="consult_cta">Request a free consultation</a></p>
+          </article>
+          <article class="choice-panel card" data-panel="pursue">
+            <h3>Pursue or pass</h3>
+            <p>We look at a specific notice with you and write a pursue-or-pass reason you can use. You decide, and you submit in your own name.</p>
+            <p class="actions"><a class="button" href="intake.html" data-track="consult_cta">Request a free consultation</a></p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="purpose" data-reveal>
     <div class="wrap">
       <p class="eyebrow">How the work starts</p>
-      <h2>We'll start by listening.</h2>
+      <h2>Let's start by listening.</h2>
       <p class="intro">A person sits with you. Together you name the real constraint, close the gaps that matter, and decide which opportunities are worth your time.</p>
       <div class="bullet-row">
         <article>
@@ -148,10 +193,10 @@
     </div>
   </section>
 
-  <section class="section" id="services">
+  <section class="section" id="services" data-reveal>
     <div class="wrap">
       <p class="eyebrow">Services</p>
-      <h2>Four ways we can help</h2>
+      <h2>Here's where we can help</h2>
       <div class="grid-4">
         <article class="card photo-card" id="growth">
           <picture class="photo-frame">
@@ -198,7 +243,55 @@
           </div>
         </article>
       </div>
-      <p class="actions"><a class="button secondary" href="services.html">Deliverables for each service</a></p>
+      <p class="actions"><a class="button secondary" href="services.html">See what each one includes</a></p>
+    </div>
+  </section>
+
+  <section class="section" id="self-check" data-reveal>
+    <div class="wrap">
+      <p class="eyebrow">On your own</p>
+      <h2>Are you ready to pursue government contracts?</h2>
+      <p class="narrow">Five yes or no questions, from the readiness items already on this site: registrations, a capability narrative, capacity, paperwork, and insurance and bonding. This is a self-check, not advice. Your answers stay on this page. Nothing is stored and nothing is sent.</p>
+      <form class="self-check" id="selfCheck" data-self-check novalidate onsubmit="return false">
+        <fieldset>
+          <legend>Are your registrations in place for the work you want?</legend>
+          <div class="check-options">
+            <label><input type="radio" name="registrations" value="yes"> Yes</label>
+            <label><input type="radio" name="registrations" value="no"> No</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Do you have a capability narrative you can show?</legend>
+          <div class="check-options">
+            <label><input type="radio" name="narrative" value="yes"> Yes</label>
+            <label><input type="radio" name="narrative" value="no"> No</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Can you perform the work with the capacity you have now?</legend>
+          <div class="check-options">
+            <label><input type="radio" name="capacity" value="yes"> Yes</label>
+            <label><input type="radio" name="capacity" value="no"> No</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Is the paperwork that would make a response weak already handled?</legend>
+          <div class="check-options">
+            <label><input type="radio" name="paperwork" value="yes"> Yes</label>
+            <label><input type="radio" name="paperwork" value="no"> No</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Have you looked at insurance and bonding for this kind of work?</legend>
+          <div class="check-options">
+            <label><input type="radio" name="bonding" value="yes"> Yes</label>
+            <label><input type="radio" name="bonding" value="no"> No</label>
+          </div>
+        </fieldset>
+        <p class="actions"><button type="button" class="button" data-self-check-run>See which areas to work on</button></p>
+        <div data-self-check-result tabindex="-1" role="status" aria-live="polite" hidden></div>
+      </form>
+      <p class="actions"><a class="button secondary" href="intake.html?topic=contracting-readiness" data-track="consult_cta">Request a free consultation</a></p>
     </div>
   </section>
 
@@ -218,41 +311,75 @@
     </div>
   </section>
 
-  <section class="section" id="roadmap">
+  <section class="section" id="roadmap" data-roadmap data-reveal>
     <div class="wrap roadmap">
       <p class="eyebrow">What you get</p>
-      <h2>The 30/60/90 roadmap ASBS builds with you</h2>
+      <h2 id="roadmap-label">The 30/60/90 roadmap ASBS builds with you</h2>
       <p class="narrow">After you decide to move forward, we build this roadmap with you: assess, plan, then implement and measure. Every step is written down, and you own the decisions.</p>
-      <div class="phase-grid">
-        <article class="card">
-          <p class="eyebrow">First 30 days</p>
-          <h3>Assess</h3>
-          <ul>
-            <li>Diagnose the business, the goal, and the constraint that matters.</li>
-            <li>Review registrations, the capability narrative, capacity, and the paperwork in the way.</li>
-            <li>You leave with a written picture of where you are.</li>
-          </ul>
-        </article>
-        <article class="card">
-          <p class="eyebrow">Days 31–60</p>
-          <h3>Plan</h3>
-          <ul>
-            <li>A fix-it list you own, in the order those gaps block the work.</li>
-            <li>A recommended sequence for the next quarter, written so your team can use it.</li>
-            <li>You keep the accounts and the decision.</li>
-          </ul>
-        </article>
-        <article class="card">
-          <p class="eyebrow">Days 61–90</p>
-          <h3>Implement and measure</h3>
-          <ul>
-            <li>Identify specific government or commercial notices.</li>
-            <li>Write a pursue-or-pass reason, with the source kept on the note.</li>
-            <li>You submit in your own name. No award is guaranteed.</li>
-          </ul>
-        </article>
+      <div class="roadmap-line" aria-hidden="true"><span class="roadmap-line-fill"></span></div>
+      <div class="roadmap-tabs" role="tablist" aria-labelledby="roadmap-label">
+        <button type="button" class="roadmap-tab" role="tab" id="phase-30-tab" aria-controls="phase-30-panel" aria-selected="true">First 30 days</button>
+        <button type="button" class="roadmap-tab" role="tab" id="phase-60-tab" aria-controls="phase-60-panel" aria-selected="false" tabindex="-1">Days 31–60</button>
+        <button type="button" class="roadmap-tab" role="tab" id="phase-90-tab" aria-controls="phase-90-panel" aria-selected="false" tabindex="-1">Days 61–90</button>
+      </div>
+      <div class="roadmap-panel card" role="tabpanel" id="phase-30-panel" aria-labelledby="phase-30-tab" tabindex="0">
+        <h3>Assess</h3>
+        <ul>
+          <li>Diagnose the business, the goal, and the constraint that matters.</li>
+          <li>Review registrations, the capability narrative, capacity, and the paperwork in the way.</li>
+          <li>You leave with a written picture of where you are.</li>
+        </ul>
+      </div>
+      <div class="roadmap-panel card" role="tabpanel" id="phase-60-panel" aria-labelledby="phase-60-tab" tabindex="-1">
+        <h3>Plan</h3>
+        <ul>
+          <li>A fix-it list you own, in the order those gaps block the work.</li>
+          <li>A recommended sequence for the next quarter, written so your team can use it.</li>
+          <li>You keep the accounts and the decision.</li>
+        </ul>
+      </div>
+      <div class="roadmap-panel card" role="tabpanel" id="phase-90-panel" aria-labelledby="phase-90-tab" tabindex="-1">
+        <h3>Implement and measure</h3>
+        <ul>
+          <li>Identify specific government or commercial notices.</li>
+          <li>Write a pursue-or-pass reason, with the source kept on the note.</li>
+          <li>You submit in your own name. No award is guaranteed.</li>
+        </ul>
       </div>
       <p class="actions"><a class="button" href="intake.html" data-track="consult_cta">Request a free consultation</a></p>
+    </div>
+  </section>
+
+  <section class="section" id="faq" data-reveal>
+    <div class="wrap">
+      <p class="eyebrow">Before you write</p>
+      <h2>A few questions, answered from this site</h2>
+      <div class="faq">
+        <details>
+          <summary>Is the consultation free?</summary>
+          <p>Yes. The consultation is free, and there is no obligation to continue. Sending a request does not hire ASBS, reserve a time, or promise an outcome.</p>
+        </details>
+        <details>
+          <summary>What do I need to send a request?</summary>
+          <p>Your name, the business, an email address, the topic, and consent. Phone and location are optional. Office hours are Monday–Friday, 8:00 a.m.–5:00 p.m. Central.</p>
+        </details>
+        <details>
+          <summary>Will ASBS submit a bid or a registration for me?</summary>
+          <p>You submit in your own name. ASBS does not submit registrations unless a written agreement says so. Paid work starts only after a written agreement.</p>
+        </details>
+        <details>
+          <summary>Do you promise a contract or an award?</summary>
+          <p>No. We don't promise a contract, a certification, funding, or an agency decision. No award is guaranteed.</p>
+        </details>
+        <details>
+          <summary>Where does ASBS work?</summary>
+          <p>Greater Houston, San Antonio, Austin, and DFW, including communities within about 50 miles of each.</p>
+        </details>
+        <details>
+          <summary>What is in the 30/60/90 roadmap?</summary>
+          <p>After you decide to move forward, we build this roadmap with you: assess, plan, then implement and measure. Every step is written down, and you own the decisions.</p>
+        </details>
+      </div>
     </div>
   </section>
 
@@ -304,6 +431,8 @@
     </div>
   </div>
 </footer>
+<a class="mobile-consult" href="intake.html" data-track="consult_cta">Request a free consultation</a>
 <script src="assets/js/asbs.js"></script>
+<script src="assets/js/interact.js"></script>
 </body>
 </html>

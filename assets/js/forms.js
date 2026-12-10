@@ -152,6 +152,7 @@
     var turnstileRequired = false;
     mountTurnstile(document.getElementById("turnstileSlot"), function (token) { turnstileToken = token; }, function (required) { turnstileRequired = required; });
     if (window.ASBS && window.ASBS.track) window.ASBS.track("intake_view", { id: "intake" });
+    prefillInterest(form);
 
     function submissionId() {
       var key = "asbs.intake.submissionId";
@@ -478,6 +479,18 @@
       if (turnstile && turnstile.enabled && turnstile.siteKey) arm(turnstile.siteKey);
     });
     if (window.ASBS && window.ASBS.turnstileSiteKey) arm(window.ASBS.turnstileSiteKey);
+  }
+
+  function prefillInterest(form) {
+    var params;
+    try { params = new URLSearchParams(location.search); } catch (error) { return; }
+    var requested = String(params.get("topic") || params.get("serviceInterest") || "").trim();
+    if (!/^[a-z0-9-]{1,40}$/.test(requested)) return;
+    var select = form.querySelector('[name="serviceInterest"]');
+    if (!select) return;
+    var match = Array.prototype.some.call(select.options, function (option) { return option.value === requested; });
+    if (!match) return;
+    select.value = requested;
   }
 
   document.addEventListener("DOMContentLoaded", function () {
