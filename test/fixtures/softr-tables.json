@@ -1,0 +1,50 @@
+{
+  "data": [
+    {
+      "id": "clients",
+      "name": "Clients",
+      "fields": [
+        { "id": "c_client_key", "name": "Client_key", "type": "SINGLE_LINE_TEXT" },
+        { "id": "c_display_name", "name": "Display_name", "type": "SINGLE_LINE_TEXT" },
+        { "id": "c_stage", "name": "Stage", "type": "SELECT", "options": { "choices": [{ "id": "stage-lead", "label": "Lead" }, { "id": "stage-active", "label": "Active" }] } },
+        { "id": "c_tier", "name": "Tier", "type": "SELECT", "options": { "choices": [{ "id": "tier-1", "label": "Standard" }] } },
+        { "id": "c_pilot", "name": "Pilot_no_charge", "type": "CHECKBOX" },
+        { "id": "c_disclosure", "name": "Disclosure_ack", "type": "CHECKBOX" },
+        { "id": "c_disclosure_date", "name": "Disclosure_date", "type": "DATE" },
+        { "id": "c_invited", "name": "Eric_invited", "type": "CHECKBOX" },
+        { "id": "c_invite_date", "name": "Invite_date", "type": "DATE" },
+        { "id": "c_internal_notes", "name": "Internal_notes", "type": "LONG_TEXT" },
+        { "id": "c_created", "name": "Created_date", "type": "DATE" },
+        { "id": "c_email", "name": "Email", "type": "EMAIL" },
+        { "id": "c_phone", "name": "Phone", "type": "PHONE" }
+      ]
+    },
+    {
+      "id": "intake",
+      "name": "Intake_Submissions",
+      "fields": [
+        { "id": "i_contact_name", "name": "contact_name", "type": "SINGLE_LINE_TEXT" },
+        { "id": "i_contact_title", "name": "contact_title", "type": "SINGLE_LINE_TEXT" },
+        { "id": "i_contact_email", "name": "contact_email", "type": "EMAIL" },
+        { "id": "i_contact_phone", "name": "contact_phone", "type": "PHONE" },
+        { "id": "i_preferred", "name": "preferred_contact_method", "type": "SINGLE_LINE_TEXT" },
+        { "id": "i_best_time", "name": "best_time_to_reach", "type": "SINGLE_LINE_TEXT" },
+        { "id": "i_how_heard", "name": "how_heard", "type": "SINGLE_LINE_TEXT" },
+        { "id": "i_business", "name": "business_legal_name", "type": "SINGLE_LINE_TEXT" },
+        { "id": "i_city", "name": "business_city", "type": "SINGLE_LINE_TEXT" },
+        { "id": "i_state", "name": "business_state", "type": "SINGLE_LINE_TEXT" },
+        { "id": "i_zip", "name": "business_zip", "type": "SINGLE_LINE_TEXT" },
+        { "id": "i_website", "name": "website", "type": "URL" },
+        { "id": "i_industry", "name": "industry", "type": "SINGLE_LINE_TEXT" },
+        { "id": "i_description", "name": "business_description", "type": "LONG_TEXT" },
+        { "id": "i_goal", "name": "main_goal", "type": "LONG_TEXT" },
+        { "id": "i_services", "name": "services_interested", "type": "SINGLE_LINE_TEXT" },
+        { "id": "i_timeline", "name": "timeline", "type": "SINGLE_LINE_TEXT" },
+        { "id": "i_consultation", "name": "consultation_type", "type": "SINGLE_LINE_TEXT" },
+        { "id": "i_client_key", "name": "Client_key", "type": "SINGLE_LINE_TEXT" },
+        { "id": "i_stage", "name": "Stage", "type": "SELECT", "options": { "choices": [{ "id": "stage-lead", "label": "Lead" }] } },
+        { "id": "i_submitted", "name": "Submitted_at", "type": "DATETIME" }
+      ]
+    }
+  ]
+}

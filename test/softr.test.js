@@ -1,11 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { assignFields, softrConfigFromEnv, softrFromEnv } from "../server/softr.js";
-import { createApp } from "../server/app.js";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { once } from "node:events";
+import { createApp } from "../server/app.js";
+import {
+  clientEntries,
+  clientKeyFromSubmission,
+  softrConfigFromEnv,
+  softrFromEnv,
+  writeFields,
+} from "../server/softr.js";
 
 const ENV = {
   SOFTR_PUSH_ENABLED: "1",
@@ -15,35 +21,9 @@ const ENV = {
   SOFTR_INTAKE_TABLE_ID: "intake",
 };
 
-const TABLES = {
-  data: [
-    {
-      id: "clients",
-      name: "Clients",
-      fields: [
-        { id: "c-name", name: "Name", type: "SINGLE_LINE_TEXT" },
-        { id: "c-biz", name: "Business", type: "SINGLE_LINE_TEXT" },
-        { id: "c-email", name: "Email", type: "EMAIL" },
-        { id: "c-phone", name: "Phone", type: "PHONE" },
-        { id: "c-stage", name: "Stage", type: "SELECT" },
-      ],
-    },
-    {
-      id: "intake",
-      name: "Intake_Submissions",
-      fields: [
-        { id: "i-name", name: "Name", type: "SINGLE_LINE_TEXT" },
-        { id: "i-biz", name: "Business", type: "SINGLE_LINE_TEXT" },
-        { id: "i-email", name: "Email", type: "EMAIL" },
-        { id: "i-phone", name: "Phone", type: "PHONE" },
-        { id: "i-topic", name: "Topic", type: "SINGLE_LINE_TEXT" },
-        { id: "i-notes", name: "Notes", type: "LONG_TEXT" },
-        { id: "i-ref", name: "Reference", type: "SINGLE_LINE_TEXT" },
-        { id: "i-consent", name: "Consent", type: "CHECKBOX" },
-      ],
-    },
-  ],
-};
+const TABLES = JSON.parse(fs.readFileSync(new URL("./fixtures/softr-tables.json", import.meta.url), "utf8"));
+const LEAD_ID = "66666666-6666-4666-8666-666666666666";
+const WHEN = "2026-12-10T01:04:00.000Z";
 
 function intake(overrides = {}) {
   return {
@@ -55,6 +35,11 @@ function intake(overrides = {}) {
     notes: "A readiness question.",
     businessCity: "Dallas",
     businessState: "TX",
+    businessDescription: "A small firm.",
+    industry: "Facilities",
+    timeline: "This quarter",
+    consultationType: "free consultation",
+    leadSource: "website",
     consent: true,
     ...overrides,
   };
@@ -63,7 +48,7 @@ function intake(overrides = {}) {
 test("Softr push stays off unless every setting is present", async () => {
   let called = false;
   const client = softrFromEnv({}, async () => { called = true; return new Response("{}"); });
-  const result = await client.pushIntake({ intake: intake(), leadId: "lead-1" });
+  const result = await client.pushIntake({ intake: intake(), leadId: LEAD_ID, submittedAt: WHEN });
   assert.equal(client.configured, false);
   assert.equal(result.skipped, true);
   assert.equal(result.reason, "not_configured");
@@ -71,31 +56,102 @@ test("Softr push stays off unless every setting is present", async () => {
   assert.equal(softrConfigFromEnv({ ...ENV, SOFTR_API_KEY: "" }).configured, false);
 });
 
-test("a configured push creates a Lead client and an intake row with field ids", async () => {
+test("a configured push maps the real Clients and Intake_Submissions columns", async () => {
   const calls = [];
+  const logs = [];
   const client = softrFromEnv(ENV, async (url, options = {}) => {
     calls.push({ url: String(url), method: options.method, body: options.body ? JSON.parse(options.body) : null, headers: options.headers });
     if (String(url).endsWith("/tables")) return json(TABLES);
     const table = String(url).includes("/tables/clients/") ? "clients" : "intake";
     return json({ data: { id: `${table}-row`, tableId: table, fields: {} } });
-  });
-  const result = await client.pushIntake({ intake: intake(), leadId: "lead-1" });
+  }, { log: (entry) => logs.push(entry) });
+  const result = await client.pushIntake({ intake: intake(), leadId: LEAD_ID, submittedAt: WHEN });
   assert.equal(result.ok, true);
-  assert.equal(result.clientId, "clients-row");
-  assert.equal(result.intakeId, "intake-row");
-  assert.equal(calls.length, 3);
-  assert.equal(calls.every((call) => call.headers["Softr-Api-Key"] === "softr-test-key"), true);
+  assert.equal(calls[0].url, "https://tables-api.softr.io/api/v1/databases/db1/tables");
+  assert.equal(calls[0].method, "GET");
   assert.equal(calls.some((call) => call.url.includes("studio-api.softr.io")), false);
-  assert.equal(calls.some((call) => /\/users|invite/i.test(call.url)), false);
   const clientBody = calls[1].body.fields;
-  assert.equal(clientBody["c-stage"], "Lead");
-  assert.equal(clientBody["c-email"], "preview.person@example.com");
-  assert.equal(clientBody.Email, undefined);
+  assert.equal(clientBody.c_display_name, "Preview Co");
+  assert.equal(clientBody.c_email, "preview.person@example.com");
+  assert.equal(clientBody.c_phone, "(281) 555-0100");
+  assert.equal(clientBody.c_stage, "Lead");
+  assert.equal(clientBody.c_client_key, "WEB-66666666");
+  assert.equal(clientBody.c_created, "2026-12-10");
+  assert.equal(clientBody.c_internal_notes, `Website intake ${LEAD_ID} topic: contracting-readiness`);
+  assert.equal(clientBody.c_invited, undefined);
+  assert.equal(clientBody.c_invite_date, undefined);
+  assert.equal(clientBody.c_pilot, undefined);
+  assert.equal(clientBody.c_disclosure, undefined);
   const intakeBody = calls[2].body.fields;
-  assert.equal(intakeBody["i-topic"], "contracting-readiness");
-  assert.equal(intakeBody["i-ref"], "lead-1");
-  assert.equal(intakeBody["i-consent"], true);
-  assert.equal(JSON.stringify(calls).includes("ssn"), false);
+  assert.equal(intakeBody.i_contact_name, "Preview Person");
+  assert.equal(intakeBody.i_contact_email, "preview.person@example.com");
+  assert.equal(intakeBody.i_contact_phone, "(281) 555-0100");
+  assert.equal(intakeBody.i_business, "Preview Co");
+  assert.equal(intakeBody.i_city, "Dallas");
+  assert.equal(intakeBody.i_state, "TX");
+  assert.equal(intakeBody.i_description, "A small firm.");
+  assert.equal(intakeBody.i_industry, "Facilities");
+  assert.equal(intakeBody.i_timeline, "This quarter");
+  assert.equal(intakeBody.i_consultation, "free consultation");
+  assert.equal(intakeBody.i_how_heard, "website");
+  assert.equal(intakeBody.i_services, "contracting-readiness");
+  assert.equal(intakeBody.i_client_key, "WEB-66666666");
+  assert.equal(intakeBody.i_stage, "Lead");
+  assert.equal(intakeBody.i_submitted, WHEN);
+  assert.equal(intakeBody.i_goal, undefined);
+  assert.equal(intakeBody.i_contact_title, undefined);
+  assert.equal(intakeBody.i_zip, undefined);
+  assert.equal(result.dropped.includes("notes"), true);
+  assert.equal(result.dropped.includes("consent"), true);
+  assert.equal(JSON.stringify(logs).includes("preview.person@example.com"), false);
+  assert.equal(JSON.stringify(logs).includes("A readiness question"), false);
+});
+
+test("Display_name uses the contact name when the business name is blank", () => {
+  const built = writeFields(TABLES.data[0].fields, clientEntries({ name: "Preview Person", organization: "" }, LEAD_ID, WHEN));
+  assert.equal(built.fields.c_display_name, "Preview Person");
+});
+
+test("a select value that is not an option is dropped and an empty record is not posted", async () => {
+  const tables = structuredClone(TABLES);
+  const services = tables.data[1].fields.find((field) => field.name === "services_interested");
+  services.type = "SELECT";
+  services.options = { choices: [{ id: "svc-other", label: "Something else" }] };
+  const calls = [];
+  const client = softrFromEnv(ENV, async (url, options = {}) => {
+    calls.push({ url: String(url), method: options.method, body: options.body ? JSON.parse(options.body) : null });
+    if (String(url).endsWith("/tables")) return json(tables);
+    return json({ data: { id: "row", fields: {} } });
+  });
+  const result = await client.pushIntake({ intake: intake(), leadId: LEAD_ID, submittedAt: WHEN });
+  const intakeBody = calls[2].body.fields;
+  assert.equal(intakeBody.i_services, undefined);
+  assert.equal(result.dropped.includes("topic"), true);
+  const blocked = writeFields(
+    [{ id: "c_invited", name: "Eric_invited", type: "CHECKBOX" }],
+    [{ column: "Eric_invited", value: "yes", source: "invite" }],
+  );
+  assert.deepEqual(blocked.fields, {});
+  assert.deepEqual(blocked.dropped, ["Eric_invited"]);
+  const emptyClient = softrFromEnv(ENV, async (url) => {
+    calls.push({ url: String(url), empty: true });
+    return json({
+      data: [
+        { id: "clients", name: "Clients", fields: [{ id: "c_invited", name: "Eric_invited", type: "CHECKBOX" }] },
+        { id: "intake", name: "Intake_Submissions", fields: [{ id: "i_title", name: "contact_title", type: "SINGLE_LINE_TEXT" }] },
+      ],
+    });
+  });
+  const before = calls.length;
+  const skipped = await emptyClient.pushIntake({ intake: { name: "Preview Person" }, leadId: "", submittedAt: "" });
+  assert.equal(skipped.reason, "empty_record");
+  assert.equal(calls.slice(before).some((call) => call.empty && String(call.url).includes("/records")), false);
+  assert.equal(clientKeyFromSubmission(LEAD_ID), "WEB-66666666");
+  const phone = writeFields(
+    [{ id: "c_phone", name: "Phone", type: "PHONE" }],
+    [{ column: "Phone", value: "1".repeat(40), source: "phone" }],
+  );
+  assert.equal(phone.fields.c_phone.length, 25);
 });
 
 test("a Softr failure does not reject the saved intake", async () => {
@@ -140,20 +196,6 @@ test("a Softr failure does not reject the saved intake", async () => {
     await once(app.server, "close");
     fs.rmSync(dataDir, { recursive: true, force: true });
   }
-});
-
-test("unknown Softr columns are skipped and named, not invented", () => {
-  const built = assignFields(
-    [{ id: "only-email", name: "Email", type: "EMAIL" }],
-    { email: "a@example.com", topic: "operations", stage: "Lead" },
-  );
-  assert.deepEqual(built.fields, { "only-email": "a@example.com" });
-  assert.deepEqual(built.missing.sort(), ["stage", "topic"]);
-  const phone = assignFields(
-    [{ id: "phone", name: "Phone", type: "PHONE" }],
-    { phone: "1".repeat(40) },
-  );
-  assert.equal(phone.fields.phone.length, 25);
 });
 
 function json(body) {

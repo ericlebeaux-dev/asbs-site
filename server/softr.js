@@ -12,26 +12,7 @@
 export const SOFTR_API_BASE = "https://tables-api.softr.io/api/v1";
 export const SOFTR_TIMEOUT_MS = 8000;
 
-const CLIENT_NAMES = {
-  name: ["name", "client", "client name", "full name", "contact name"],
-  organization: ["business", "business name", "company", "organization"],
-  email: ["email", "email address"],
-  phone: ["phone", "phone number"],
-  stage: ["stage"],
-};
-
-const INTAKE_NAMES = {
-  name: ["name", "contact name", "full name", "client name"],
-  organization: ["business", "business name", "company", "organization"],
-  email: ["email", "email address"],
-  phone: ["phone", "phone number"],
-  topic: ["topic", "service interest", "interest"],
-  notes: ["notes", "message"],
-  city: ["city", "business city"],
-  state: ["state", "business state"],
-  reference: ["reference", "lead id", "submission id"],
-  consent: ["consent"],
-};
+const BLOCKED_COLUMNS = new Set(["Eric_invited", "Invite_date"]);
 
 export function softrConfigFromEnv(env = {}) {
   const enabled = String(env.SOFTR_PUSH_ENABLED || "").trim() === "1";
@@ -105,24 +86,37 @@ export function softrFromEnv(env = process.env, fetchImpl = globalThis.fetch, { 
 
   return {
     configured: config.configured,
-    async pushIntake({ intake, leadId } = {}) {
+    async pushIntake({ intake, leadId, submittedAt: when } = {}) {
       if (!config.configured) return { ok: false, skipped: true, reason: "not_configured" };
       try {
         const tables = await loadSchema();
         if (!tables.clients || !tables.intake) {
           return finish(log, leadId, { ok: false, skipped: false, reason: "missing_table" });
         }
-        const clientBuilt = assignFields(tables.clients.fields, clientValues(intake));
-        const client = await createRecord(config.clientsTableId, clientBuilt.fields);
-        const intakeBuilt = assignFields(tables.intake.fields, intakeValues(intake, leadId));
-        const row = await createRecord(config.intakeTableId, intakeBuilt.fields);
+        const submittedAt = text(when) || new Date().toISOString();
+        const clientBuilt = writeFields(tables.clients.fields, clientEntries(intake, leadId, submittedAt));
+        const intakeBuilt = writeFields(tables.intake.fields, intakeEntries(intake, leadId, submittedAt));
+        const dropped = [...clientBuilt.dropped, ...intakeBuilt.dropped];
+        let clientId = null;
+        let intakeId = null;
+        if (Object.keys(clientBuilt.fields).length) {
+          const client = await createRecord(config.clientsTableId, clientBuilt.fields);
+          clientId = client?.id || null;
+        }
+        if (Object.keys(intakeBuilt.fields).length) {
+          const row = await createRecord(config.intakeTableId, intakeBuilt.fields);
+          intakeId = row?.id || null;
+        }
+        if (!clientId && !intakeId) {
+          return finish(log, leadId, { ok: false, skipped: true, reason: "empty_record", dropped });
+        }
         return finish(log, leadId, {
           ok: true,
           skipped: false,
           reason: null,
-          clientId: client?.id || null,
-          intakeId: row?.id || null,
-          missing: [...clientBuilt.missing, ...intakeBuilt.missing],
+          clientId,
+          intakeId,
+          dropped,
         });
       } catch (error) {
         return finish(log, leadId, {
@@ -136,48 +130,122 @@ export function softrFromEnv(env = process.env, fetchImpl = globalThis.fetch, { 
   };
 }
 
-export function clientValues(intake = {}) {
-  return {
-    name: text(intake.name),
-    organization: text(intake.organization),
-    email: text(intake.email),
-    phone: text(intake.phone),
-    stage: "Lead",
-  };
+export function clientKeyFromSubmission(id) {
+  const compact = String(id || "").replace(/[^A-Za-z0-9]/g, "");
+  if (!compact) return "";
+  return `WEB-${compact.slice(0, 8).toUpperCase()}`;
 }
 
-export function intakeValues(intake = {}, leadId = "") {
-  return {
-    name: text(intake.name),
-    organization: text(intake.organization),
-    email: text(intake.email),
-    phone: text(intake.phone),
-    topic: text(intake.serviceInterest),
-    notes: text(intake.notes),
-    city: text(intake.businessCity),
-    state: text(intake.businessState),
-    reference: text(leadId),
-    consent: intake.consent === true ? "yes" : "",
-  };
+export function clientEntries(intake = {}, leadId = "", submittedAt = "") {
+  const business = text(intake.organization);
+  const contact = text(intake.name);
+  const topic = text(intake.serviceInterest);
+  return [
+    entry("Display_name", business || contact, "name"),
+    entry("Email", intake.email, "email"),
+    entry("Phone", intake.phone, "phone"),
+    entry("Stage", "Lead", "stage"),
+    entry("Client_key", clientKeyFromSubmission(leadId), "client_key"),
+    entry("Created_date", submittedAt, "created_at"),
+    entry("Internal_notes", leadId ? `Website intake ${leadId} topic: ${topic}` : "", "internal_notes"),
+  ];
 }
 
-export function assignFields(fieldDefs, values) {
+export function intakeEntries(intake = {}, leadId = "", submittedAt = "") {
+  return [
+    entry("contact_name", intake.name, "name"),
+    entry("contact_email", intake.email, "email"),
+    entry("contact_phone", intake.phone, "phone"),
+    entry("business_legal_name", intake.organization, "organization"),
+    entry("business_city", intake.businessCity, "city"),
+    entry("business_state", intake.businessState, "state"),
+    entry("business_description", intake.businessDescription, "business_description"),
+    entry("industry", intake.industry, "industry"),
+    entry("timeline", intake.timeline, "timeline"),
+    entry("consultation_type", intake.consultationType, "consultation_type"),
+    entry("how_heard", intake.leadSource, "how_heard"),
+    entry("services_interested", intake.serviceInterest, "topic"),
+    entry("notes", intake.notes, "notes"),
+    entry("consent", intake.consent === true ? "yes" : "", "consent"),
+    entry("Client_key", clientKeyFromSubmission(leadId), "client_key"),
+    entry("Stage", "Lead", "stage"),
+    entry("Submitted_at", submittedAt, "submitted_at"),
+  ];
+}
+
+export function writeFields(fieldDefs, entries) {
   const fields = {};
-  const missing = [];
+  const dropped = [];
   const list = Array.isArray(fieldDefs) ? fieldDefs : [];
-  for (const [key, value] of Object.entries(values)) {
-    if (value == null || value === "") continue;
-    const aliases = INTAKE_NAMES[key] || CLIENT_NAMES[key] || [];
-    const match = list.find((field) => aliases.includes(normalize(field.name)) && field.readonly !== true);
-    if (!match) {
-      missing.push(key);
+  for (const item of entries) {
+    if (!text(item.value)) continue;
+    if (BLOCKED_COLUMNS.has(item.column)) {
+      dropped.push(item.column);
       continue;
     }
-    let written = match.type === "CHECKBOX" ? value === true || value === "yes" : value;
-    if (match.type === "PHONE") written = String(written).slice(0, 25);
+    const match = list.find((field) => field.name === item.column && field.readonly !== true);
+    if (!match) {
+      dropped.push(item.source);
+      continue;
+    }
+    const written = coerceField(match, item.value);
+    if (written == null || written === "") {
+      dropped.push(item.source);
+      continue;
+    }
     fields[match.id] = written;
   }
-  return { fields, missing };
+  return { fields, dropped };
+}
+
+function entry(column, value, source) {
+  return { column, value: text(value), source };
+}
+
+function coerceField(field, value) {
+  const type = String(field.type || "SINGLE_LINE_TEXT").toUpperCase();
+  if (type === "CHECKBOX") return value === true || value === "yes";
+  if (type === "PHONE") return String(value).slice(0, 25);
+  if (type === "SELECT" || type === "SINGLE_SELECT") return matchingOption(field, value);
+  if (type === "MULTI_SELECT" || type === "MULTIPLE_SELECT" || type === "MULTISELECT") {
+    const label = matchingOption(field, value);
+    return label ? [label] : null;
+  }
+  if (type === "DATE") return isoDate(value);
+  if (type === "DATETIME" || type === "DATE_TIME" || type === "CREATED_TIME") return isoDateTime(value);
+  const textValue = type === "DATE" ? isoDate(value) : String(value);
+  if (type === "SINGLE_LINE_TEXT" || type === "EMAIL" || type === "URL") return textValue.slice(0, 1024);
+  return textValue;
+}
+
+function matchingOption(field, value) {
+  const wanted = String(value).trim().toLowerCase();
+  const found = optionLabels(field).find((label) => label.toLowerCase() === wanted);
+  return found || null;
+}
+
+function optionLabels(field) {
+  const options = field.options;
+  const choices = Array.isArray(options)
+    ? options
+    : options?.choices || options?.options || options?.values || [];
+  if (!Array.isArray(choices)) return [];
+  return choices.map((choice) => {
+    if (typeof choice === "string") return choice;
+    return text(choice.label || choice.name || choice.value);
+  }).filter(Boolean);
+}
+
+function isoDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toISOString().slice(0, 10);
+}
+
+function isoDateTime(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toISOString();
 }
 
 function finish(log, leadId, result) {
@@ -189,7 +257,7 @@ function finish(log, leadId, result) {
     reason: result.reason || null,
     status: Number(result.status) || 0,
   };
-  if (result.missing?.length) entry.missing = result.missing;
+  if (result.dropped?.length) entry.dropped = [...new Set(result.dropped)];
   if (typeof log === "function") log(entry);
   else console.info(JSON.stringify(entry));
   return result;
@@ -199,6 +267,3 @@ function text(value) {
   return value == null ? "" : String(value).trim();
 }
 
-function normalize(value) {
-  return String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
-}
