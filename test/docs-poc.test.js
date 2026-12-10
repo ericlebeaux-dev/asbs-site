@@ -31,6 +31,9 @@ function docsEnv(extra = {}) {
     DOCUMENSO_API_TOKEN: "api_test",
     DOCUMENSO_TEMPLATE_ID: "envelope_template",
     POC_PAGE_ENABLED: "1",
+    HUBSPOT_INTAKE_ENABLED: "1",
+    HUBSPOT_PORTAL_ID: "247883336",
+    HUBSPOT_FORM_GUID: "2f694034-1873-43f6-b6f8-f57264d7c5f8",
     ...extra,
   };
 }

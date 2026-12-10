@@ -11,7 +11,8 @@ import { HORIZON_DAYS, consultationType, generateSlots } from "./slots.js";
 import { createStore } from "./store.js";
 import { TIME_ZONE, addDaysYmd, formatZoned, zonedParts, zonedTimeToUtc, zonedToday } from "./time.js";
 import { codeSummary } from "./codes.js";
-import { pageUriFromReferer, submitIntakeToHubSpot } from "./hubspot.js";
+import { hubspotIntakeTarget, pageUriFromReferer, submitIntakeToHubSpot } from "./hubspot.js";
+import { softrFromEnv } from "./softr.js";
 import { checkTurnstile, turnstilePublic } from "./turnstile.js";
 import { handleDocsRequest, serveDocsPage } from "./docs/http.js";
 import {
@@ -20,6 +21,7 @@ import {
   validateDocument,
   validateInquiry,
   isQuietSpam,
+  cleanSubmissionId,
   validateIntake,
   validateQuote,
   validateVendor,
@@ -66,6 +68,7 @@ export function createApp(options = {}) {
     log: options.hubspotLog,
   };
   const turnstileFetch = options.turnstileFetch || globalThis.fetch;
+  const softr = options.softr || softrFromEnv(config.env, options.softrFetch || globalThis.fetch, { log: options.softrLog });
   const limits = new Map();
   const server = http.createServer((req, res) => {
     handle(req, res, {
@@ -76,6 +79,7 @@ export function createApp(options = {}) {
       sheets,
       limits,
       hubspot,
+      softr,
       turnstileFetch,
       docsStore: options.docsStore,
       documensoFetch: options.documensoFetch,
@@ -178,8 +182,13 @@ async function routeApi(req, res, url, ctx) {
     }
     if (!(await acceptTurnstile(res, ctx, body))) return;
     const fields = validateIntake(body);
+    const submissionId = cleanSubmissionId(body.clientSubmissionId);
     const followUp = new Date(config.now().getTime() + 24 * 60 * 60 * 1000).toISOString();
-    const saved = await store.createCustomerLead(fields, { stage: "new_lead", followUp });
+    const saved = await store.createCustomerLead(fields, { stage: "new_lead", followUp, submissionId, sourceForm: "intake" });
+    if (saved.replay) {
+      sendJson(res, 200, intakeResponse(saved, { sent: false }, { written: false }, { ok: false, status: 0, skipped: true, reason: "replay" }, ctx));
+      return;
+    }
     const mail = await confirm(mailer, {
       kind: "intake",
       name: fields.name,
@@ -205,18 +214,9 @@ async function routeApi(req, res, url, ctx) {
       now: config.now(),
     }));
     const hubspotResult = await forwardIntakeToHubSpot(ctx, fields, saved.lead, req);
+    const softrResult = await forwardIntakeToSoftr(ctx, fields, saved.lead);
     await remember(store, config, "intake");
-    sendJson(res, saved.duplicate ? 200 : 201, {
-      leadId: saved.lead.id,
-      duplicate: saved.duplicate,
-      stage: saved.lead.stage,
-      email: { sent: mail.sent === true },
-      sheets: { written: sheetResult.written === true },
-      hubspot: { ok: hubspotResult.ok === true, status: Number(hubspotResult.status) || 0 },
-      message: saved.duplicate
-        ? receipt("We already had a record for this email, so we updated it instead of creating a second one.", mail)
-        : receipt("Your intake was received. It does not hire ASBS or authorize any submission on your behalf.", mail),
-    });
+    sendJson(res, saved.duplicate ? 200 : 201, intakeResponse(saved, mail, sheetResult, hubspotResult, ctx, softrResult));
     return;
   }
   if (req.method === "POST" && url.pathname === "/api/vendors") {
@@ -405,7 +405,17 @@ async function routeApi(req, res, url, ctx) {
   }
   if (req.method === "POST" && url.pathname === "/api/events") {
     const body = await readJson(req);
-    const name = ["page_view", "cta_click", "form_error"].includes(body.name) ? body.name : "";
+    const publicEvents = [
+      "page_view",
+      "cta_click",
+      "form_error",
+      "consult_cta_click",
+      "intake_view",
+      "intake_start",
+      "intake_submit_success",
+      "intake_submit_error",
+    ];
+    const name = publicEvents.includes(body.name) ? body.name : "";
     if (!name) {
       sendJson(res, 400, { message: "Unknown event." });
       return;
@@ -468,6 +478,16 @@ async function routeApi(req, res, url, ctx) {
       sendJson(res, 404, { message: "That record was not found." });
       return;
     }
+    if (body.stage === "qualified" || body.stage === "consultation_completed") {
+      await store.addEvent({
+        id: crypto.randomUUID(),
+        name: body.stage === "qualified" ? "qualified_lead" : "consultation_completed",
+        path: "/api/leads",
+        viewport: "unknown",
+        meta: { id: body.stage },
+        at: config.now().toISOString(),
+      });
+    }
     sendJson(res, 200, { lead: updated });
     return;
   }
@@ -516,6 +536,7 @@ function health(config, calendar, mailer, sheets) {
       customerConfirmations: mailer?.customerConfirmations === true,
     },
     sheets: { configured: sheets?.configured === true },
+    leads: leadDelivery(config, mailer, sheets),
     payments: {
       livePackageCheckout: false,
       pricingStatus: PRICING_STATUS,
@@ -552,6 +573,8 @@ async function forwardIntakeToHubSpot(ctx, fields, lead, req) {
     const status = {
       ok: result.ok === true,
       status: Number(result.status) || 0,
+      skipped: result.skipped === true,
+      reason: result.reason || null,
       at: new Date().toISOString(),
     };
     await ctx.store.setLeadHubSpotStatus(lead.id, status);
@@ -972,10 +995,81 @@ async function confirm(mailer, submission) {
   }
 }
 
+function leadDelivery(config, mailer, sheets) {
+  const env = config.env || {};
+  const hubspot = Boolean(hubspotIntakeTarget(env));
+  const sheetsLive = sheets?.configured === true && String(env.SHEETS_LIVE_WRITES || "").trim() === "1";
+  const notifyConfigured = mailer?.configured === true && Boolean(String(env.ASBS_NOTIFY_EMAIL || "").trim());
+  return {
+    localStore: "json_file",
+    localDurable: false,
+    hubspotEnabled: hubspot,
+    sheetsConfigured: sheets?.configured === true,
+    sheetsLiveWrites: sheetsLive,
+    notifyConfigured,
+    softrConfigured: softrConfigEnabled(env),
+    durable: hubspot || sheetsLive,
+  };
+}
+
+function softrConfigEnabled(env) {
+  return String(env.SOFTR_PUSH_ENABLED || "").trim() === "1"
+    && Boolean(String(env.SOFTR_API_KEY || "").trim())
+    && Boolean(String(env.SOFTR_DATABASE_ID || "").trim())
+    && Boolean(String(env.SOFTR_CLIENTS_TABLE_ID || "").trim())
+    && Boolean(String(env.SOFTR_INTAKE_TABLE_ID || "").trim());
+}
+
+function intakeResponse(saved, mail, sheetResult, hubspotResult, ctx, softrResult = { skipped: true }) {
+  const reference = saved.lead.id;
+  const base = saved.replay
+    ? `Request received. Reference ${reference}. This is the same request, so no second record was saved.`
+    : saved.duplicate
+      ? `Request received. Reference ${reference}. The record already on file for this email was updated.`
+      : `Request received. Reference ${reference}. This does not hire ASBS or reserve a time.`;
+  const extra = mail?.sent
+    ? " A confirmation email was sent to you."
+    : " Call (281) 954-5167 if you need to reach ASBS another way.";
+  return {
+    leadId: reference,
+    reference,
+    duplicate: saved.duplicate === true,
+    replay: saved.replay === true,
+    stage: saved.lead.stage,
+    durable: leadDelivery(ctx.config, ctx.mailer, ctx.sheets).durable,
+    email: { sent: mail?.sent === true },
+    sheets: { written: sheetResult?.written === true },
+    hubspot: {
+      ok: hubspotResult?.ok === true,
+      status: Number(hubspotResult?.status) || 0,
+      skipped: hubspotResult?.skipped === true,
+      reason: hubspotResult?.reason || null,
+    },
+    softr: {
+      ok: softrResult?.ok === true,
+      skipped: softrResult?.skipped === true,
+      reason: softrResult?.reason || null,
+    },
+    message: `${base}${extra}`,
+  };
+}
+
+async function forwardIntakeToSoftr(ctx, fields, lead) {
+  try {
+    if (!ctx.softr || typeof ctx.softr.pushIntake !== "function") {
+      return { ok: false, skipped: true, reason: "not_configured" };
+    }
+    return await ctx.softr.pushIntake({ intake: fields, leadId: lead.id });
+  } catch {
+    console.info(JSON.stringify({ event: "softr_intake", leadId: lead.id, ok: false, reason: "request_failed" }));
+    return { ok: false, skipped: false, reason: "request_failed" };
+  }
+}
+
 function receipt(base, mail) {
   const extra = mail?.sent
     ? " A confirmation email was sent to you."
-    : " Someone will reach out promptly.";
+    : " This does not set a response time.";
   return `${base}${extra}`;
 }
 
@@ -1049,7 +1143,16 @@ function weekly(config, store, calendar, days = 7, mailer) {
     trends: series.rows,
     website: {
       pageViews: byName.page_view || 0,
-      ctaClicks: byName.cta_click || 0,
+      ctaClicks: (byName.cta_click || 0) + (byName.consult_cta_click || 0),
+      consultCtaClicks: byName.consult_cta_click || 0,
+      intakeViews: byName.intake_view || 0,
+      intakeStarts: byName.intake_start || 0,
+      intakeSubmitSuccess: byName.intake_submit_success || 0,
+      intakeSubmitError: byName.intake_submit_error || 0,
+      intakeSessions: uniqueSessions(events, "intake_view"),
+      acceptedIntakes: newLeads.filter((lead) => lead.sourceForm === "intake").length,
+      qualifiedLeadEvents: byName.qualified_lead || 0,
+      consultationCompletedEvents: byName.consultation_completed || 0,
       submissions: byName.submission || 0,
       inquiries: leads.filter((lead) => lead.role === "customer" && inWeek(lead.createdAt)).length,
       viewport: byViewport,
@@ -1146,8 +1249,8 @@ function submissionTotals(events) {
 
 function recommendedActions({ leads, calendar, events, config, mailer }) {
   const actions = [];
-  if (mailer && mailer.configured === false) {
-    actions.push("Add the Gmail refresh token for americanstandardsolutions@gmail.com so each submission can alert the ASBS mailbox. Leave the calendar token unchanged.");
+  if (!mailer || mailer.configured === false || !mailer.owner) {
+    actions.push("Set GOOGLE_GMAIL_REFRESH_TOKEN and ASBS_NOTIFY_EMAIL before a new request can alert anyone. No recipient is configured until ASBS_NOTIFY_EMAIL is set.");
   }
   if (!calendar.configured) {
     actions.push("Connect Google Calendar OAuth on the staging server so new bookings are checked against the owner's calendar and written there.");
@@ -1166,10 +1269,35 @@ function authorized(req, config) {
   return verifySession(config.sessionSecret, readCookie(req));
 }
 
+function uniqueSessions(events, name) {
+  const matches = events.filter((event) => event.name === name);
+  const ids = new Set(matches.map((event) => event.meta && event.meta.sessionId).filter(Boolean));
+  return ids.size || matches.length;
+}
+
 function sanitizeMeta(meta) {
-  if (!meta || typeof meta !== "object") return {};
-  const id = typeof meta.id === "string" ? meta.id.slice(0, 80) : undefined;
-  return id ? { id } : {};
+  if (!meta || typeof meta !== "object" || Array.isArray(meta)) return {};
+  const out = {};
+  const token = (key, max) => {
+    const value = meta[key];
+    if (typeof value !== "string") return;
+    const text = value.trim().slice(0, max);
+    if (!/^[A-Za-z0-9_.:-]{1,80}$/.test(text)) return;
+    out[key] = text;
+  };
+  token("id", 80);
+  token("source", 40);
+  token("medium", 40);
+  token("campaign", 40);
+  token("device", 16);
+  token("errorClass", 24);
+  token("outcome", 16);
+  token("eventId", 80);
+  token("sessionId", 80);
+  if (out.device && !["mobile", "tablet", "desktop"].includes(out.device)) delete out.device;
+  if (out.errorClass && !["validation", "network", "server", "rate", "unknown"].includes(out.errorClass)) delete out.errorClass;
+  if (out.outcome && !["accepted", "replay"].includes(out.outcome)) delete out.outcome;
+  return out;
 }
 
 function countBy(items, fn) {
@@ -1357,6 +1485,17 @@ function serveStatic(req, res, url, rootDir) {
     return;
   }
   if (!fs.existsSync(full) || !fs.statSync(full).isFile()) {
+    const wantsPage = pathname === "/" || !path.extname(pathname) || pathname.endsWith(".html");
+    const missing = path.join(root, "404.html");
+    if (wantsPage && fs.existsSync(missing)) {
+      res.writeHead(404, { "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex, nofollow" });
+      if (req.method === "HEAD") {
+        res.end();
+        return;
+      }
+      fs.createReadStream(missing).pipe(res);
+      return;
+    }
     sendJson(res, 404, { message: "That address was not found." });
     return;
   }

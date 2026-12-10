@@ -31,12 +31,61 @@
     return data;
   }
 
+  function token(value, max) {
+    var text = String(value || "").trim().slice(0, max || 40);
+    if (!/^[A-Za-z0-9_.:-]{1,80}$/.test(text)) return "";
+    return text;
+  }
+
+  function rememberAttribution() {
+    var params;
+    try { params = new URLSearchParams(location.search); } catch (error) { return; }
+    var source = token(params.get("utm_source"), 40);
+    var medium = token(params.get("utm_medium"), 40);
+    var campaign = token(params.get("utm_campaign"), 40);
+    if (!source && !medium && !campaign) return;
+    try {
+      sessionStorage.setItem("asbs.utm", JSON.stringify({ source: source, medium: medium, campaign: campaign }));
+    } catch (error) { /* Analytics can run without storage. */ }
+  }
+
+  function sessionId() {
+    var key = "asbs.sessionId";
+    try {
+      var existing = sessionStorage.getItem(key);
+      if (existing) return existing;
+      var created = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
+      sessionStorage.setItem(key, created);
+      return created;
+    } catch (error) {
+      return "";
+    }
+  }
+
+  function attribution() {
+    var utm = {};
+    try { utm = JSON.parse(sessionStorage.getItem("asbs.utm") || "{}") || {}; } catch (error) { utm = {}; }
+    return {
+      source: token(utm.source, 40),
+      medium: token(utm.medium, 40),
+      campaign: token(utm.campaign, 40),
+      device: viewport(),
+      sessionId: token(sessionId(), 80)
+    };
+  }
+
   function track(name, meta) {
+    var details = attribution();
+    var extra = meta || {};
+    Object.keys(extra).forEach(function (key) {
+      if (key === "source" || key === "medium" || key === "campaign" || key === "device" || key === "sessionId") return;
+      details[key] = extra[key];
+    });
     var payload = JSON.stringify({
       name: name,
       path: location.pathname,
       viewport: viewport(),
-      meta: meta || {}
+      meta: details
     });
     try {
       fetch(api + "/api/events", {
@@ -167,10 +216,19 @@
       });
     }
     document.addEventListener("click", function (event) {
-      var tracked = event.target.closest("[data-track]");
-      if (tracked) track("cta_click", { id: tracked.getAttribute("data-track") });
+      var tracked = event.target.closest("[data-track], a.nav-cta, a.button");
+      if (!tracked) return;
+      var href = tracked.getAttribute("href") || "";
+      var trackId = tracked.getAttribute("data-track") || "";
+      var toIntake = /(^|\/)intake\.html(?:[?#]|$)/.test(href);
+      if (trackId === "consult_cta" || tracked.classList.contains("nav-cta") || (toIntake && tracked.classList.contains("button"))) {
+        track("consult_cta_click", { id: trackId || "consult_cta" });
+      } else if (trackId) {
+        track("cta_click", { id: trackId });
+      }
     });
     if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+    rememberAttribution();
     track("page_view");
     scheduleHubSpot();
     var measurementId = cfg.gaMeasurementId || "";

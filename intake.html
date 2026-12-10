@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Request a free consultation | ASBS</title>
-<meta name="description" content="Request a free ASBS consultation. The first step takes about a minute. Extra business details are optional. Submitting this form does not hire ASBS.">
+<meta name="description" content="Request a free ASBS consultation with your name, business, email, and topic. Sending this form does not hire ASBS or reserve a time.">
 <link rel="canonical" href="https://www.americanstandardbusinesssolutions.com/intake.html">
 <meta property="og:title" content="Request a free consultation | ASBS">
-<meta property="og:description" content="Request a free ASBS consultation. The first step takes about a minute. Extra business details are optional. Submitting this form does not hire ASBS.">
+<meta property="og:description" content="Request a free ASBS consultation with your name, business, email, and topic. Sending this form does not hire ASBS or reserve a time.">
 <meta property="og:url" content="https://www.americanstandardbusinesssolutions.com/intake.html">
 <meta property="og:image" content="https://www.americanstandardbusinesssolutions.com/assets/logo.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Request a free consultation | ASBS">
-<meta name="twitter:description" content="Request a free ASBS consultation. The first step takes about a minute. Extra business details are optional. Submitting this form does not hire ASBS.">
+<meta name="twitter:description" content="Request a free ASBS consultation with your name, business, email, and topic. Sending this form does not hire ASBS or reserve a time.">
 <meta name="twitter:image" content="https://www.americanstandardbusinesssolutions.com/assets/logo.png">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
@@ -45,358 +45,50 @@
 <main id="main">
   <section class="section intake-section">
     <div class="wrap narrow-form">
-      <div id="draftBanner" class="draft-banner" hidden>
-        <p id="draftStatus">A draft of this request is saved in this browser.</p>
-        <div class="step-actions">
-          <button type="button" class="button secondary" id="resumeDraft">Resume</button>
-          <button type="button" class="button secondary" id="clearDraft">Clear my draft</button>
-        </div>
-      </div>
+      <picture class="photo-frame intake-banner">
+        <source type="image/avif" srcset="assets/img/stock/notes-480.avif 480w, assets/img/stock/notes-900.avif 900w" sizes="(min-width: 800px) 42rem, 100vw">
+        <source type="image/webp" srcset="assets/img/stock/notes-480.webp 480w, assets/img/stock/notes-900.webp 900w" sizes="(min-width: 800px) 42rem, 100vw">
+        <img src="assets/img/stock/notes-480.webp" width="900" height="600" alt="A person writes notes beside a notebook and a mug. Stock photograph, not an ASBS workspace." fetchpriority="high" decoding="async">
+      </picture>
+      <p class="eyebrow">No charge</p>
+      <h1 id="intakeHeading">Request a free consultation</h1>
+      <p class="welcome-note">You're welcome here. The consultation is free, and there is no obligation to continue.</p>
+      <p>Four details and your consent. Phone and location are optional. This request does not hire ASBS, reserve a time, or authorize a registration, a bid, or a purchase. Office hours are Monday–Friday, 8:00 a.m.–5:00 p.m. Central. Do not include a Social Security number, a password, a bank account, or an identity document.</p>
       <div id="formAlert" role="status" aria-live="polite" hidden></div>
-      <div id="stepChrome" class="step-chrome">
-        <p class="eyebrow">No charge</p>
-        <h1 id="step1Heading" tabindex="-1">Request a free consultation</h1>
-        <p id="stepLabel">Step 1 of 3</p>
-        <p id="stepNote" class="muted">About a minute. Office hours are Monday–Friday, 8:00 a.m.–5:00 p.m. Central.</p>
-        <div id="stepProgress" class="step-bar" role="progressbar" aria-label="Intake progress" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-valuetext="Step 1 of 3"><span></span></div>
-      </div>
       <form id="intakeForm" class="form-card" novalidate>
-        <div id="step1" data-step="1">
-          <p>A working conversation about growth, readiness, or a contracting opportunity. It does not hire ASBS, and it does not authorize a registration, a bid, or a purchase. We’ll confirm a time by email or phone. Do not include a Social Security number, a password, a bank account, or an identity document.</p>
-          <div class="form-grid two">
-            <label>Contact name *<input name="name" autocomplete="name" required></label>
-            <label>Business name *<input name="organization" autocomplete="organization" required></label>
-            <label>Email *<input type="email" name="email" autocomplete="email" required></label>
-            <label>Phone *<input type="tel" name="phone" autocomplete="tel" required></label>
-            <label>Where is the business based? *<input name="based" autocomplete="address-level2" required placeholder="City, ST" aria-describedby="basedHelp"></label>
-            <label>What do you want to talk about? *
-              <select name="serviceInterest" required>
-                <option value="">Select one</option>
-                <option value="operations">Growth, expansion, and readiness</option>
-                <option value="contracting-readiness">Government contracting opportunities</option>
-                <option value="procurement-consulting">Commercial contracting opportunities</option>
-                <option value="supply-chain">Operational readiness</option>
-                <option value="other">Something else</option>
-              </select>
-            </label>
-            <p id="basedHelp" class="field-help full">City and state are enough for now.</p>
-            <label class="full">Anything we should know before we talk? <span class="opt">Optional</span>
-              <textarea name="notes" rows="3" placeholder="A sentence or two is plenty. You can skip this."></textarea>
-            </label>
-            <label class="consent full"><input type="checkbox" name="consent" required> I agree that ASBS may contact me about this request. I understand this is not a purchase and not permission for ASBS to act on my behalf.</label>
-          </div>
-          <div class="step-actions">
-            <button type="button" class="button" id="continueStep">Continue</button>
-            <button type="button" class="button secondary" id="skipStep">Skip optional details and send this request</button>
-          </div>
-        </div>
-        <div id="step2" data-step="2" hidden>
-          <p class="eyebrow">Optional</p>
-          <h2 id="step2Heading" tabindex="-1">Help us prepare, if you can</h2>
-          <p>None of this is required to request the conversation. Skip anything you don’t have. We can collect the rest after we talk.</p>
-          <div class="form-grid two">
-            <label>Where you operate <span class="opt">Optional</span><input name="serviceArea" placeholder="Cities, states, or markets you serve"></label>
-            <label>Industry <span class="opt">Optional</span><input name="industry"></label>
-            <label class="full">Short description of the business <span class="opt">Optional</span>
-              <textarea name="businessDescription" rows="3"></textarea>
-            </label>
-            <fieldset class="full">
-              <legend>Are you pursuing government contracts? <span class="opt">Optional</span></legend>
-              <div class="checks">
-                <label><input type="checkbox" name="contractingLevel" value="federal"> Federal</label>
-                <label><input type="checkbox" name="contractingLevel" value="state"> State</label>
-                <label><input type="checkbox" name="contractingLevel" value="local"> Local</label>
-                <label><input type="checkbox" name="contractingLevel" value="unsure"> Not sure</label>
-                <label><input type="checkbox" name="contractingLevel" value="none"> Not pursuing contracts</label>
-              </div>
-            </fieldset>
-            <div id="govCodes" class="full" hidden>
-              <div class="code-picker" data-code-picker="naics">
-                <p class="code-picker-title" id="naicsPickerTitle">NAICS codes <span class="opt">Optional</span></p>
-                <p class="code-help" id="naicsHelp">Search by code or keyword; add up to 20. <a class="code-source" href="codes.html#naics">Full list</a></p>
-                <p class="sr-only" id="naicsKeys">Arrow keys move through matches. Enter adds a code and does not submit the form.</p>
-                <ul class="code-chips" data-chips hidden></ul>
-                <div class="combo">
-                  <label class="sr-only" id="naicsSearchLabel" for="naicsSearch">Search NAICS codes</label>
-                  <svg class="combo-search" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.25" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12.5 12.5L17 17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
-                  <input id="naicsSearch" class="combo-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="naicsListbox" aria-labelledby="naicsSearchLabel" aria-describedby="naicsHelp naicsKeys naicsMatch" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search by code or keyword">
-                  <button type="button" class="combo-toggle" data-chevron aria-expanded="false" aria-controls="naicsListbox" aria-label="Show NAICS matches"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-                  <ul id="naicsListbox" class="code-list" role="listbox" aria-label="NAICS matches" hidden></ul>
-                </div>
-                <p id="naicsMatch" class="code-match" data-match aria-live="polite"></p>
-                <p class="sr-only" data-live aria-live="polite"></p>
-                <p class="code-summary-label" data-count hidden>Selected: 0</p>
-                <textarea id="naics" class="code-saved" name="naics" rows="1" aria-label="NAICS codes included with this intake"></textarea>
-              </div>
-              <div class="code-pair">
-                <div class="code-picker" data-code-picker="nigp">
-                  <p class="code-picker-title" id="nigpPickerTitle">NIGP codes <span class="opt">Optional</span></p>
-                  <p class="code-help" id="nigpHelp">Type a class or class-item; add up to 20. <a class="code-source" href="https://commbook.app.cpa.state.tx.us/" target="_blank" rel="noopener noreferrer">Official lookup</a></p>
-                  <p class="sr-only" id="nigpKeys">Enter adds the code and does not submit the form. Example: 123-45.</p>
-                  <ul class="code-chips" data-chips hidden></ul>
-                  <div class="combo">
-                    <label class="sr-only" id="nigpSearchLabel" for="nigpSearch">Add an NIGP code</label>
-                    <svg class="combo-search" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.25" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12.5 12.5L17 17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
-                    <input id="nigpSearch" class="combo-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="nigpListbox" aria-labelledby="nigpSearchLabel" aria-describedby="nigpHelp nigpKeys nigpMatch" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Example: 123-45">
-                    <button type="button" class="combo-toggle" data-chevron aria-expanded="false" aria-controls="nigpListbox" aria-label="Show NIGP entry"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-                    <ul id="nigpListbox" class="code-list" role="listbox" aria-label="NIGP code to add" hidden></ul>
-                  </div>
-                  <p id="nigpMatch" class="code-match" data-match aria-live="polite"></p>
-                  <p class="sr-only" data-live aria-live="polite"></p>
-                  <p class="code-summary-label" data-count hidden>Selected: 0</p>
-                  <textarea id="nigp" class="code-saved" name="nigp" rows="1" aria-label="NIGP codes included with this intake"></textarea>
-                </div>
-                <div class="code-describe">
-                  <label for="codeDescription">Not sure of your codes? Describe what you do. <span class="opt">Optional</span></label>
-                  <textarea id="codeDescription" name="code_description" rows="4" aria-autocomplete="list" aria-expanded="false" aria-controls="codeSuggestList" aria-describedby="codeDescribeHelp codeSuggestStatus" placeholder="Start typing what the business does"></textarea>
-                  <p id="codeDescribeHelp" class="code-help">ASBS will match NIGP codes from this description after review. This page does not list NIGP titles.</p>
-                  <p id="codeSuggestStatus" class="code-match" aria-live="polite"></p>
-                  <ul id="codeSuggestList" class="suggest-list" role="listbox" aria-label="NAICS suggestions from your description" hidden></ul>
-                </div>
-              </div>
-              <label>Do you already hold certifications? <span class="opt">Optional</span>
-                <select name="holdsCertifications">
-                  <option value="">Select one</option>
-                  <option value="yes">Yes, I’ll list them</option>
-                  <option value="no">No</option>
-                  <option value="unsure">Not sure</option>
-                </select>
-              </label>
-              <div id="certFields" hidden>
-                <label>Certifications <span class="opt">Optional</span>
-                  <textarea name="certifications" rows="2" placeholder="Names are enough, such as HUB or SBE."></textarea>
-                </label>
-              </div>
-            </div>
-            <label>When do you want to be ready? <span class="opt">Optional</span><input name="timeline"></label>
-            <label>Preferred call length <span class="opt">Optional</span>
-              <select name="consultationType">
-                <option value="">Select one</option>
-                <option value="discovery_15">Free 15-minute introduction</option>
-                <option value="qualified_30">Free 30-minute working session</option>
-                <option value="onboarding_45">Free 45-minute session</option>
-              </select>
-            </label>
-            <label class="full">How did you hear about ASBS? <span class="opt">Optional</span>
-              <select name="leadSource">
-                <option value="">Select one</option>
-                <option value="website">Website</option>
-                <option value="search">Search</option>
-                <option value="referral">Referral</option>
-                <option value="event">Event</option>
-                <option value="other">Other</option>
-              </select>
-            </label>
-          </div>
-          <div class="step-actions">
-            <button type="button" class="button" id="continueDetails">Continue</button>
-            <button type="button" class="button secondary" id="sendWithoutDocuments">Skip documents and send this request</button>
-            <button type="button" class="button secondary" data-back>Back</button>
-            <button type="button" class="button secondary" data-save-draft>Save and finish later</button>
-          </div>
-        </div>
-        <div id="step3" data-step="3" hidden>
-          <p class="eyebrow">Optional</p>
-          <h2 id="step3Heading" tabindex="-1">Documents you already have</h2>
-          <p>None of this is required to request the conversation. Skip anything you don’t have. Do not include a Social Security number, an employer identification number, a date of birth, a password, a bank account, or an identity document.</p>
-          <div class="form-grid">
-            <fieldset class="repeat-set full" data-repeat="licenses" data-label="License" data-max="8">
-              <legend>Licenses <span class="opt">Optional</span></legend>
-              <p class="field-help">Add a row for each license. A link is enough.</p>
-              <div class="repeat-rows" data-rows>
-                <div class="repeat-row" data-row>
-                  <p class="repeat-label" data-row-label>License 1</p>
-                  <label>License type <span class="opt">Optional</span><input data-field="licenseType" maxlength="120" autocomplete="off"></label>
-                  <label>Number <span class="opt">Optional</span><input data-field="number" maxlength="80" autocomplete="off"></label>
-                  <label>Issuer <span class="opt">Optional</span><input data-field="issuer" maxlength="160" autocomplete="off"></label>
-                  <label>Class or scope <span class="opt">Optional</span><input data-field="scope" maxlength="200" autocomplete="off"></label>
-                  <label>Expiry <span class="opt">Optional</span><input data-field="expiry" type="date" autocomplete="off"></label>
-                  <label>Document link <span class="opt">Optional</span><input data-field="docLink" data-link="url" type="url" inputmode="url" maxlength="500" placeholder="https://" autocomplete="off"></label>
-                  <div class="repeat-actions"><button type="button" class="button secondary" data-remove>Remove</button></div>
-                </div>
-              </div>
-              <template>
-                <div class="repeat-row" data-row>
-                  <p class="repeat-label" data-row-label>License</p>
-                  <label>License type <span class="opt">Optional</span><input data-field="licenseType" maxlength="120" autocomplete="off"></label>
-                  <label>Number <span class="opt">Optional</span><input data-field="number" maxlength="80" autocomplete="off"></label>
-                  <label>Issuer <span class="opt">Optional</span><input data-field="issuer" maxlength="160" autocomplete="off"></label>
-                  <label>Class or scope <span class="opt">Optional</span><input data-field="scope" maxlength="200" autocomplete="off"></label>
-                  <label>Expiry <span class="opt">Optional</span><input data-field="expiry" type="date" autocomplete="off"></label>
-                  <label>Document link <span class="opt">Optional</span><input data-field="docLink" data-link="url" type="url" inputmode="url" maxlength="500" placeholder="https://" autocomplete="off"></label>
-                  <div class="repeat-actions"><button type="button" class="button secondary" data-remove>Remove</button></div>
-                </div>
-              </template>
-              <p class="sr-only" data-repeat-status aria-live="polite"></p>
-              <button type="button" class="button secondary" data-add>Add a license</button>
-            </fieldset>
-            <fieldset class="repeat-set full" data-repeat="insurance" data-label="Insurance" data-max="8">
-              <legend>Insurance <span class="opt">Optional</span></legend>
-              <p class="field-help">Add a row for each policy. A link to the certificate is enough.</p>
-              <div class="repeat-rows" data-rows>
-                <div class="repeat-row" data-row>
-                  <p class="repeat-label" data-row-label>Insurance 1</p>
-                  <label>Coverage type <span class="opt">Optional</span><input data-field="coverageType" maxlength="120" autocomplete="off"></label>
-                  <label>Limits <span class="opt">Optional</span><input data-field="limits" maxlength="160" autocomplete="off"></label>
-                  <label>Carrier <span class="opt">Optional</span><input data-field="carrier" maxlength="160" autocomplete="off"></label>
-                  <label>Expiry <span class="opt">Optional</span><input data-field="expiry" type="date" autocomplete="off"></label>
-                  <label class="span-2">Certificate link <span class="opt">Optional</span><input data-field="coiLink" data-link="url" type="url" inputmode="url" maxlength="500" placeholder="https://" autocomplete="off"></label>
-                  <div class="repeat-actions"><button type="button" class="button secondary" data-remove>Remove</button></div>
-                </div>
-              </div>
-              <template>
-                <div class="repeat-row" data-row>
-                  <p class="repeat-label" data-row-label>Insurance</p>
-                  <label>Coverage type <span class="opt">Optional</span><input data-field="coverageType" maxlength="120" autocomplete="off"></label>
-                  <label>Limits <span class="opt">Optional</span><input data-field="limits" maxlength="160" autocomplete="off"></label>
-                  <label>Carrier <span class="opt">Optional</span><input data-field="carrier" maxlength="160" autocomplete="off"></label>
-                  <label>Expiry <span class="opt">Optional</span><input data-field="expiry" type="date" autocomplete="off"></label>
-                  <label class="span-2">Certificate link <span class="opt">Optional</span><input data-field="coiLink" data-link="url" type="url" inputmode="url" maxlength="500" placeholder="https://" autocomplete="off"></label>
-                  <div class="repeat-actions"><button type="button" class="button secondary" data-remove>Remove</button></div>
-                </div>
-              </template>
-              <p class="sr-only" data-repeat-status aria-live="polite"></p>
-              <button type="button" class="button secondary" data-add>Add insurance</button>
-            </fieldset>
-            <label class="full">Bonding <span class="opt">Optional</span><input name="bonding" maxlength="500" autocomplete="off"></label>
-            <fieldset class="repeat-set full" data-repeat="pastJobs" data-label="Past job" data-max="8">
-              <legend>Past jobs <span class="opt">Optional</span></legend>
-              <p class="field-help">Add a row for each job. Include the value and dates when you have them.</p>
-              <div class="repeat-rows" data-rows>
-                <div class="repeat-row" data-row>
-                  <p class="repeat-label" data-row-label>Past job 1</p>
-                  <label>Client or agency <span class="opt">Optional</span><input data-field="client" maxlength="160" autocomplete="off"></label>
-                  <label>Project <span class="opt">Optional</span><input data-field="project" maxlength="160" autocomplete="off"></label>
-                  <label class="span-2">Scope <span class="opt">Optional</span><textarea data-field="scope" rows="2" maxlength="500"></textarea></label>
-                  <label>Contract value <span class="opt">Optional</span><input data-field="contractValue" maxlength="80" autocomplete="off"></label>
-                  <label>Reference id <span class="opt">Optional</span><input data-field="referenceId" maxlength="80" autocomplete="off"></label>
-                  <label>Start <span class="opt">Optional</span><input data-field="start" type="date" autocomplete="off"></label>
-                  <label>End <span class="opt">Optional</span><input data-field="end" type="date" autocomplete="off"></label>
-                  <label>Role <span class="opt">Optional</span>
-                    <select data-field="role">
-                      <option value="">Select if you know</option>
-                      <option value="prime">Prime</option>
-                      <option value="sub">Sub</option>
-                    </select>
-                  </label>
-                  <label>Completed or bid only <span class="opt">Optional</span>
-                    <select data-field="completed">
-                      <option value="">Select if you know</option>
-                      <option value="completed">Completed</option>
-                      <option value="bid-only">Bid only</option>
-                    </select>
-                  </label>
-                  <div class="repeat-actions"><button type="button" class="button secondary" data-remove>Remove</button></div>
-                </div>
-              </div>
-              <template>
-                <div class="repeat-row" data-row>
-                  <p class="repeat-label" data-row-label>Past job</p>
-                  <label>Client or agency <span class="opt">Optional</span><input data-field="client" maxlength="160" autocomplete="off"></label>
-                  <label>Project <span class="opt">Optional</span><input data-field="project" maxlength="160" autocomplete="off"></label>
-                  <label class="span-2">Scope <span class="opt">Optional</span><textarea data-field="scope" rows="2" maxlength="500"></textarea></label>
-                  <label>Contract value <span class="opt">Optional</span><input data-field="contractValue" maxlength="80" autocomplete="off"></label>
-                  <label>Reference id <span class="opt">Optional</span><input data-field="referenceId" maxlength="80" autocomplete="off"></label>
-                  <label>Start <span class="opt">Optional</span><input data-field="start" type="date" autocomplete="off"></label>
-                  <label>End <span class="opt">Optional</span><input data-field="end" type="date" autocomplete="off"></label>
-                  <label>Role <span class="opt">Optional</span>
-                    <select data-field="role">
-                      <option value="">Select if you know</option>
-                      <option value="prime">Prime</option>
-                      <option value="sub">Sub</option>
-                    </select>
-                  </label>
-                  <label>Completed or bid only <span class="opt">Optional</span>
-                    <select data-field="completed">
-                      <option value="">Select if you know</option>
-                      <option value="completed">Completed</option>
-                      <option value="bid-only">Bid only</option>
-                    </select>
-                  </label>
-                  <div class="repeat-actions"><button type="button" class="button secondary" data-remove>Remove</button></div>
-                </div>
-              </template>
-              <p class="sr-only" data-repeat-status aria-live="polite"></p>
-              <button type="button" class="button secondary" data-add>Add a past job</button>
-            </fieldset>
-            <fieldset class="repeat-set full" data-repeat="references" data-label="Reference" data-max="8">
-              <legend>References <span class="opt">Optional</span></legend>
-              <p class="field-help">If you add a reference, choose whether ASBS may contact that person.</p>
-              <div class="repeat-rows" data-rows>
-                <div class="repeat-row" data-row>
-                  <p class="repeat-label" data-row-label>Reference 1</p>
-                  <label>Name <span class="opt">Optional</span><input data-field="name" maxlength="120" autocomplete="name"></label>
-                  <label>Title <span class="opt">Optional</span><input data-field="title" maxlength="120" autocomplete="organization-title"></label>
-                  <label>Organization <span class="opt">Optional</span><input data-field="org" maxlength="160" autocomplete="organization"></label>
-                  <label>Phone or email <span class="opt">Optional</span><input data-field="contact" maxlength="160" autocomplete="off"></label>
-                  <label class="span-2">Relationship <span class="opt">Optional</span><input data-field="relationship" maxlength="160" autocomplete="off"></label>
-                  <fieldset class="permission span-2">
-                    <legend>Permission to contact</legend>
-                    <label class="consent"><input type="radio" data-field="permission" value="yes"> Yes</label>
-                    <label class="consent"><input type="radio" data-field="permission" value="no"> No</label>
-                  </fieldset>
-                  <div class="repeat-actions"><button type="button" class="button secondary" data-remove>Remove</button></div>
-                </div>
-              </div>
-              <template>
-                <div class="repeat-row" data-row>
-                  <p class="repeat-label" data-row-label>Reference</p>
-                  <label>Name <span class="opt">Optional</span><input data-field="name" maxlength="120" autocomplete="name"></label>
-                  <label>Title <span class="opt">Optional</span><input data-field="title" maxlength="120" autocomplete="organization-title"></label>
-                  <label>Organization <span class="opt">Optional</span><input data-field="org" maxlength="160" autocomplete="organization"></label>
-                  <label>Phone or email <span class="opt">Optional</span><input data-field="contact" maxlength="160" autocomplete="off"></label>
-                  <label class="span-2">Relationship <span class="opt">Optional</span><input data-field="relationship" maxlength="160" autocomplete="off"></label>
-                  <fieldset class="permission span-2">
-                    <legend>Permission to contact</legend>
-                    <label class="consent"><input type="radio" data-field="permission" value="yes"> Yes</label>
-                    <label class="consent"><input type="radio" data-field="permission" value="no"> No</label>
-                  </fieldset>
-                  <div class="repeat-actions"><button type="button" class="button secondary" data-remove>Remove</button></div>
-                </div>
-              </template>
-              <p class="sr-only" data-repeat-status aria-live="polite"></p>
-              <button type="button" class="button secondary" data-add>Add a reference</button>
-            </fieldset>
-            <fieldset class="repeat-set full" data-repeat="resumes" data-label="Resume" data-max="8">
-              <legend>Resumes <span class="opt">Optional</span></legend>
-              <p class="field-help">A link the person already has is enough. This page does not upload a file.</p>
-              <div class="repeat-rows" data-rows>
-                <div class="repeat-row" data-row>
-                  <p class="repeat-label" data-row-label>Resume 1</p>
-                  <label>Person <span class="opt">Optional</span><input data-field="person" maxlength="120" autocomplete="name"></label>
-                  <label>Role or title <span class="opt">Optional</span><input data-field="role" maxlength="120" autocomplete="organization-title"></label>
-                  <label class="span-2">Document link <span class="opt">Optional</span><input data-field="docLink" data-link="url" type="url" inputmode="url" maxlength="500" placeholder="https://" autocomplete="off"></label>
-                  <div class="repeat-actions"><button type="button" class="button secondary" data-remove>Remove</button></div>
-                </div>
-              </div>
-              <template>
-                <div class="repeat-row" data-row>
-                  <p class="repeat-label" data-row-label>Resume</p>
-                  <label>Person <span class="opt">Optional</span><input data-field="person" maxlength="120" autocomplete="name"></label>
-                  <label>Role or title <span class="opt">Optional</span><input data-field="role" maxlength="120" autocomplete="organization-title"></label>
-                  <label class="span-2">Document link <span class="opt">Optional</span><input data-field="docLink" data-link="url" type="url" inputmode="url" maxlength="500" placeholder="https://" autocomplete="off"></label>
-                  <div class="repeat-actions"><button type="button" class="button secondary" data-remove>Remove</button></div>
-                </div>
-              </template>
-              <p class="sr-only" data-repeat-status aria-live="polite"></p>
-              <button type="button" class="button secondary" data-add>Add a resume</button>
-            </fieldset>
-          </div>
-          <div class="step-actions">
-            <button type="submit" class="button" id="submitIntake">Submit and request the consultation</button>
-            <button type="button" class="button secondary" data-back>Back</button>
-            <button type="button" class="button secondary" data-save-draft>Save and finish later</button>
-          </div>
+        <div class="form-grid">
+          <label>Name <span class="opt">Required</span><input name="name" autocomplete="name" required></label>
+          <label>Business name <span class="opt">Required</span><input name="organization" autocomplete="organization" required></label>
+          <label>Email <span class="opt">Required</span><input type="email" name="email" autocomplete="email" required></label>
+          <label>What do you want to talk about? <span class="opt">Required</span>
+            <select name="serviceInterest" required>
+              <option value="">Select one</option>
+              <option value="operations">Growth, expansion, and readiness</option>
+              <option value="contracting-readiness">Government contracting opportunities</option>
+              <option value="procurement-consulting">Commercial contracting opportunities</option>
+              <option value="supply-chain">Operational readiness</option>
+              <option value="other">Something else</option>
+            </select>
+          </label>
+          <label>Phone <span class="opt">Optional</span><input type="tel" name="phone" autocomplete="tel"></label>
+          <label>Where is the business based? <span class="opt">Optional</span><input name="based" autocomplete="address-level2" placeholder="City, ST" aria-describedby="basedHelp"></label>
+          <p id="basedHelp" class="field-help">Leave this blank if you would rather say it on the call. A city and state, such as Dallas, TX, is enough.</p>
+          <label class="consent"><input type="checkbox" name="consent" required> I agree that ASBS may contact me about this request. I understand this is not a purchase and not permission for ASBS to act on my behalf.</label>
         </div>
         <div class="hp-field" aria-hidden="true"><label>Company URL<input name="company_url" tabindex="-1" autocomplete="off"></label></div>
         <div id="turnstileSlot" hidden></div>
+        <div class="step-actions">
+          <button type="submit" class="button" id="submitIntake">Send this request</button>
+        </div>
+        <p class="muted">NAICS codes, NIGP codes, and documents are not part of this request. After ASBS confirms a conversation, those details can be collected. The <a href="codes.html">code reference</a> stays available if you want to look something up yourself.</p>
       </form>
       <div id="intakeConfirm" class="form-card confirm-card" tabindex="-1" hidden>
         <p class="eyebrow">No charge</p>
         <h2>Request received</h2>
-        <p id="confirmText"></p>
-        <p>This does not hire ASBS, reserve a time, or authorize a registration, a bid, or a purchase. ASBS will confirm a time by email or phone.</p>
-        <p><a href="consult.html">Free consultation</a> · <a href="/">Home</a></p>
+        <p>ASBS has your request. Reference <strong id="confirmRef"></strong>. This does not reserve a time, and it does not hire ASBS. A person still has to confirm any conversation. No response window is promised on this page.</p>
+        <p id="confirmMail" hidden>A confirmation email was sent to the address you entered.</p>
+        <p>If you need to reach ASBS another way, call <a href="tel:+12819545167">(281) 954-5167</a> or email <a href="mailto:info@americanstandardbusinesssolutions.com">info@americanstandardbusinesssolutions.com</a>.</p>
+        <p><a href="/">Back to home</a></p>
       </div>
     </div>
   </section>
@@ -411,13 +103,11 @@
       <p><a href="tel:+12819545167">(281) 954-5167</a><br><a href="mailto:info@americanstandardbusinesssolutions.com">info@americanstandardbusinesssolutions.com</a><br>Monday–Friday, 8:00 a.m.–5:00 p.m. Central Time</p>
     </div>
     <div>
-      <p><a href="services.html">Services</a><br><a href="packages.html">Engagements</a><br><a href="intake.html">Client intake</a><br><a href="vendors.html">Partner registration</a><br><a href="contact.html#payment">Pay an invoice</a><br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="refund.html">Refunds</a></p>
+      <p><a href="services.html">Services</a><br><a href="packages.html">Engagements</a><br><a href="intake.html">Request a free consultation</a><br><a href="vendors.html">Partner registration</a><br><a href="contact.html#payment">Pay an invoice</a><br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="refund.html">Refunds</a></p>
     </div>
   </div>
 </footer>
 <script src="assets/js/asbs.js"></script>
-<script src="assets/js/suggest.js"></script>
-<script src="assets/js/codes.js"></script>
 <script src="assets/js/forms.js"></script>
 </body>
 </html>

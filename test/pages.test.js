@@ -209,7 +209,8 @@ test("November 10 quick fixes stay within the approved scope", () => {
   assert.equal(/jotform/i.test(read("index.html")), false);
   assert.match(read("assets/css/site.css"), /\.hero \.button:not\(\.secondary\) \{[\s\S]*background: var\(--asbs-ivory\)/);
   assert.match(read("assets/css/site.css"), /\.hero \.eyebrow,\s*\n\.eyebrow \{[\s\S]*letter-spacing: 0\.16em;/);
-  assert.match(read("intake.html"), /id="stepProgress"[^>]*aria-label="Intake progress"/);
+  assert.match(read("intake.html"), /id="submitIntake"/);
+  assert.equal(read("intake.html").includes("Step 1 of 3"), false);
   assert.match(read("assets/js/asbs.js"), /button\.textContent = hidden \? "Menu" : "Close"/);
   assert.match(read("consult.html"), /<title>Call or email ASBS<\/title>/);
   assert.match(read("consult.html"), /free consultation/i);
@@ -276,9 +277,14 @@ test("public titles and descriptions are unique and within search limits", () =>
     assert.equal(read(file).includes("consult-preview.html"), false, file);
   }
   assert.match(read("intake.html"), /<h1[^>]*>Request a free consultation<\/h1>/);
-  assert.match(read("intake.html"), /Step 1 of 3/);
-  assert.match(read("intake.html"), /id="skipStep"/);
-  assert.match(read("intake.html"), /data-repeat="pastJobs"/);
+  assert.equal(read("intake.html").includes("Step 1 of 3"), false);
+  assert.equal(read("intake.html").includes('id="skipStep"'), false);
+  assert.equal(read("intake.html").includes('data-repeat="pastJobs"'), false);
+  assert.match(read("intake.html"), /name="name"/);
+  assert.match(read("intake.html"), /name="organization"/);
+  assert.match(read("intake.html"), /name="email"/);
+  assert.match(read("intake.html"), /name="serviceInterest"/);
+  assert.match(read("intake.html"), /name="consent"/);
   assert.match(read("vendors.html"), /data-repeat="references"/);
   assert.match(read("vendors.html"), /Permission to contact/);
   assert.equal(/name="(?:ssn|ein|dob|dateOfBirth)"/i.test(read("intake.html") + read("vendors.html")), false);

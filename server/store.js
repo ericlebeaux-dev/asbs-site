@@ -107,11 +107,18 @@ export function createStore(dataDir) {
       if (!full.startsWith(uploadDir)) return null;
       return { record, bytes: fs.readFileSync(full) };
     },
-    createCustomerLead(fields, { stage = "new_lead", followUp = null } = {}) {
+    createCustomerLead(fields, { stage = "new_lead", followUp = null, submissionId = "", sourceForm = "" } = {}) {
       return locked(async () => {
         const data = read();
         const now = new Date().toISOString();
-        const existing = data.leads.find((lead) => lead.role === "customer" && lead.email === fields.email);
+        const key = typeof submissionId === "string" ? submissionId.trim() : "";
+        if (key) {
+          const replay = data.leads.find((lead) => lead.submissionId === key);
+          if (replay) return { lead: replay, duplicate: true, replay: true };
+        }
+        const existing = key
+          ? null
+          : data.leads.find((lead) => lead.role === "customer" && lead.email === fields.email);
         if (existing) {
           const history = {
             at: now,
@@ -147,6 +154,8 @@ export function createStore(dataDir) {
           serviceInterest: fields.serviceInterest || "",
           packageId: fields.packageId || "",
           leadSource: fields.leadSource || "website",
+          sourceForm: sourceForm || "",
+          submissionId: key || null,
           estimatedValueCents: null,
           paymentStatus: "not_collected",
           amountVerified: false,
@@ -372,6 +381,8 @@ function publicLead(lead) {
     serviceInterest: lead.serviceInterest,
     packageId: lead.packageId,
     leadSource: lead.leadSource,
+    sourceForm: lead.sourceForm || "",
+    submissionId: lead.submissionId || null,
     estimatedValueCents: lead.estimatedValueCents,
     paymentStatus: lead.paymentStatus,
     amountVerified: lead.amountVerified === true,

@@ -23,7 +23,8 @@ test("confirmation and owner notice name the request and keep the cancellation c
   assert.match(messages.customer.text, /Thank you for reaching out to American Standard Business Solutions/);
   assert.match(messages.customer.text, /Tuesday, October 27, 2026 at 9:00 AM CDT/);
   assert.match(messages.customer.text, /Cancellation code: secret-code/);
-  assert.match(messages.customer.text, /Someone will reach out promptly/);
+  assert.match(messages.customer.text, /does not set a response time/);
+  assert.doesNotMatch(messages.customer.text, /promptly|business day/i);
   assert.match(messages.customer.text, /Eric LeBeaux\nAmerican Standard Business Solutions\n\(281\) 954-5167/);
   assert.equal(messages.customer.subject, "Thank you for contacting American Standard Business Solutions");
   assert.equal(messages.owner.to, "americanstandardsolutions@gmail.com");
@@ -58,6 +59,7 @@ function gmailEnv(extra = {}) {
     GOOGLE_CLIENT_SECRET: "secret",
     GOOGLE_GMAIL_REFRESH_TOKEN: "gmail-token",
     GOOGLE_REFRESH_TOKEN: "calendar-token",
+    ASBS_NOTIFY_EMAIL: "americanstandardsolutions@gmail.com",
     ...extra,
   };
 }
@@ -139,6 +141,22 @@ test("a failed Gmail send does not throw", async () => {
   assert.equal(result.reason, "send_failed");
   assert.equal(sentMessages(calls).length, 1);
   assert.match(sentMessages(calls)[0], /To: americanstandardsolutions@gmail.com/);
+});
+
+test("mail stays off unless the owner names a recipient", async () => {
+  let called = false;
+  const fetchImpl = async () => {
+    called = true;
+    throw new Error("network should not be used");
+  };
+  const mailer = mailerFromEnv(gmailEnv({ ASBS_NOTIFY_EMAIL: "" }), fetchImpl);
+  assert.equal(mailer.configured, true);
+  assert.equal(mailer.owner, "");
+  const result = await mailer.notify({ kind: "intake", email: "visitor@example.com", summaryLines: [] });
+  assert.equal(result.sent, false);
+  assert.equal(result.ownerSent, false);
+  assert.equal(result.reason, "not_configured");
+  assert.equal(called, false);
 });
 
 test("mail stays off unless the business Gmail refresh token is set", async () => {

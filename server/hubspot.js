@@ -22,6 +22,20 @@ export function hubspotConfigFromEnv(env = {}) {
   };
 }
 
+/** Live HubSpot writes stay off until the owner sets the flag and both ids. */
+export function hubspotIntakeTarget(env = {}) {
+  if (String(env.HUBSPOT_INTAKE_ENABLED || "").trim() !== "1") return null;
+  const portalId = String(env.HUBSPOT_PORTAL_ID || "").trim();
+  const formGuid = String(env.HUBSPOT_FORM_GUID || "").trim();
+  if (!/^[0-9]{1,20}$/.test(portalId)) return null;
+  if (!/^[0-9a-f-]{36}$/i.test(formGuid)) return null;
+  return {
+    portalId,
+    formGuid,
+    url: `https://api.hsforms.com/submissions/v3/integration/submit/${portalId}/${formGuid}`,
+  };
+}
+
 export function splitName(name) {
   const cleaned = String(name || "").trim().replace(/\s+/g, " ");
   const space = cleaned.indexOf(" ");
@@ -170,7 +184,9 @@ export async function submitDocumentReceipt({
   log,
   timeoutMs = HUBSPOT_TIMEOUT_MS,
 } = {}) {
-  const { url } = hubspotConfigFromEnv(env);
+  const target = hubspotIntakeTarget(env);
+  if (!target) return { ok: false, status: 0, skipped: true, reason: "not_configured" };
+  const { url } = target;
   const payload = {
     fields: [
       { objectTypeId: "0-1", name: "email", value: String(email || "") },
@@ -198,7 +214,9 @@ export async function submitIntakeToHubSpot({
   log,
   timeoutMs = HUBSPOT_TIMEOUT_MS,
 } = {}) {
-  const { url } = hubspotConfigFromEnv(env);
+  const target = hubspotIntakeTarget(env);
+  if (!target) return { ok: false, status: 0, skipped: true, reason: "not_configured" };
+  const { url } = target;
   const payload = buildHubSpotSubmission(intake, { leadId, submittedAt, pageUri });
   const body = JSON.stringify(payload);
   let last = { ok: false, status: 0, error: "network" };

@@ -13,8 +13,7 @@ const KIND_LABEL = {
 };
 
 export function notifyAddress(env = process.env) {
-  const configured = String(env.ASBS_NOTIFY_EMAIL || "").trim();
-  return configured || MAILBOX;
+  return String(env.ASBS_NOTIFY_EMAIL || "").trim();
 }
 
 export function customerConfirmationsEnabled(env = process.env) {
@@ -71,7 +70,7 @@ export function mailerFromEnv(env = process.env, fetchImpl = globalThis.fetch) {
     owner,
     reason: configured ? null : "Gmail send is not configured.",
     async notify(submission) {
-      if (!configured) return { sent: false, reason: "not_configured", customerSent: false, ownerSent: false };
+      if (!configured || !owner) return { sent: false, reason: "not_configured", customerSent: false, ownerSent: false };
       const ownerOnly = submission.ownerOnly === true || !customerConfirmations;
       const messages = buildMessages(submission, { owner, customerConfirmations });
       let customerSent = false;
@@ -107,7 +106,9 @@ export function buildMessages(submission, { customerSent = true, customerConfirm
   const lines = (submission.summaryLines || []).filter(Boolean);
   const customerClosing = submission.kind === "cancel"
     ? "The time is no longer held. Call us if you would like another time."
-    : "Someone will reach out promptly.";
+    : submission.kind === "intake"
+      ? "This note confirms the request was received. It does not reserve a time, and it does not set a response window."
+      : "This note confirms we received your request. It does not set a response time.";
   const customerText = [
     "Thank you for reaching out to American Standard Business Solutions.",
     "",

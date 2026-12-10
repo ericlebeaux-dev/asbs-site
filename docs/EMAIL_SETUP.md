@@ -47,7 +47,7 @@ After the deploy, open `https://asbs-staging.onrender.com/api/health`. `mail.con
 
 ## What the message says
 
-The visitor note thanks them for reaching out to American Standard Business Solutions, lists what they submitted, and says someone will reach out promptly. A booking includes the date and time in Central Time. It is signed:
+The visitor note thanks them for reaching out to American Standard Business Solutions and lists what they submitted. It does not promise a reply time. Owner alerts go to the address in `ASBS_NOTIFY_EMAIL`, which the owner set as `info@americanstandardbusinesssolutions.com`. A booking includes the date and time in Central Time. It is signed:
 
 ```
 Eric LeBeaux
