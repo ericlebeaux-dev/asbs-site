@@ -38,11 +38,11 @@ export function hubspotIntakeTarget(env = {}) {
 
 export function splitName(name) {
   const cleaned = String(name || "").trim().replace(/\s+/g, " ");
-  const space = cleaned.indexOf(" ");
+  const space = cleaned.lastIndexOf(" ");
   if (space === -1) return { firstname: cleaned, lastname: "" };
   return {
     firstname: cleaned.slice(0, space),
-    lastname: cleaned.slice(space + 1).trim(),
+    lastname: cleaned.slice(space + 1),
   };
 }
 

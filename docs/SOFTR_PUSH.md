@@ -28,12 +28,41 @@ Leave these empty in git. Set them on Render when Eric is ready. `SOFTR_PUSH_ENA
 
 ## Fields this server will fill
 
-Only when a column with that name already exists. Missing columns are logged by key (`email`, `stage`) and skipped. Values are the website intake only: name, business, email, phone, topic, notes, city, state, the lead reference, consent, and `Lead` on Clients `Stage`. A phone column is cut at 25 characters, which is the Softr phone field limit.
+The server reads `GET /api/v1/databases/{databaseId}/tables` and writes by field id. A column is filled only when that exact name is on the table and the value fits the field type. A select or multi-select value is sent only when it matches an option label. Otherwise that column is skipped. A date column gets `YYYY-MM-DD`. A datetime column gets a full ISO timestamp. Phone values are cut at 25 characters. Single-line text is cut at 1,024 characters.
 
-| Table | Column names it will match |
+An empty value is not sent. If a table would have no fields, that create call is skipped. Dropped field names are logged with the lead id. The log does not include the email, phone, name, or note text.
+
+`Eric_invited` and `Invite_date` are never written. Eric sends invitations from Softr.
+
+| Clients column | Value |
 |---|---|
-| Clients | Name, Business or Company, Email, Phone, Stage |
-| Intake_Submissions | Name, Business or Company, Email, Phone, Topic, Notes, City, State, Reference, Consent |
+| `Display_name` | Business name, or the contact name when the business name is blank |
+| `Email` | Email |
+| `Phone` | Phone |
+| `Stage` | `Lead`, when that option exists |
+| `Client_key` | `WEB-` plus the first 8 letters or digits of the submission id |
+| `Created_date` | Submission time |
+| `Internal_notes` | `Website intake {submission id} topic: {topic}` |
+
+| Intake_Submissions column | Website field |
+|---|---|
+| `contact_name` | Name |
+| `contact_email` | Email |
+| `contact_phone` | Phone |
+| `business_legal_name` | Business name |
+| `business_city` | City |
+| `business_state` | State |
+| `business_description` | Business description, when the request includes one |
+| `industry` | Industry, when the request includes one |
+| `timeline` | Timeline, when the request includes one |
+| `consultation_type` | Consultation type, when the request includes one |
+| `how_heard` | Lead source, when the request includes one |
+| `services_interested` | Topic, when the column is text or the topic is one of its options |
+| `Client_key` | Same key as Clients |
+| `Stage` | `Lead`, when that option exists |
+| `Submitted_at` | Submission time |
+
+Notes and consent have no column on these tables, so they are dropped. `contact_title`, `preferred_contact_method`, `best_time_to_reach`, `business_zip`, `website`, and `main_goal` are left blank because the website intake does not collect them. Tests use `test/fixtures/softr-tables.json`, a recorded copy of these column names. They do not call Softr and do not contain an API key. The running server still loads the live table list, including any other snake_case columns, and ignores the ones it does not map.
 
 ## Free plan
 

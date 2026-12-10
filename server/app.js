@@ -1059,7 +1059,7 @@ async function forwardIntakeToSoftr(ctx, fields, lead) {
     if (!ctx.softr || typeof ctx.softr.pushIntake !== "function") {
       return { ok: false, skipped: true, reason: "not_configured" };
     }
-    return await ctx.softr.pushIntake({ intake: fields, leadId: lead.id });
+    return await ctx.softr.pushIntake({ intake: fields, leadId: lead.id, submittedAt: lead.createdAt });
   } catch {
     console.info(JSON.stringify({ event: "softr_intake", leadId: lead.id, ok: false, reason: "request_failed" }));
     return { ok: false, skipped: false, reason: "request_failed" };
