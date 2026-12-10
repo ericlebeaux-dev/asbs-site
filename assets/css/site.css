@@ -1113,6 +1113,12 @@ textarea {
 
 .roadmap li { margin: 0.7rem 0; }
 
+#roadmap,
+#engagement-roadmap,
+#how-it-works {
+  scroll-margin-top: 5.5rem;
+}
+
 .placeholder {
   border-style: dashed;
 }
@@ -1126,6 +1132,40 @@ textarea {
   .hero h1,
   .page-intro h1 { font-size: clamp(1.85rem, 8vw, 2.5rem); }
 }
+
+.phase-grid {
+  display: grid;
+  gap: 1.15rem;
+  margin-top: 1.75rem;
+}
+
+@media (min-width: 900px) {
+  .phase-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+.phase-grid h3 { margin-top: 0.2rem; }
+
+.steps { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+
+.steps li { margin: 0.85rem 0; }
+
+.desktop-nav a:not(.nav-cta),
+.mobile-nav a {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+.card {
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px rgba(18, 49, 92, 0.08);
+}
+
+main > .section { border-top: 1px solid var(--asbs-line); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

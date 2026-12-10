@@ -12,6 +12,7 @@ import { createStore } from "./store.js";
 import { TIME_ZONE, addDaysYmd, formatZoned, zonedParts, zonedTimeToUtc, zonedToday } from "./time.js";
 import { codeSummary } from "./codes.js";
 import { hubspotIntakeTarget, pageUriFromReferer, submitIntakeToHubSpot } from "./hubspot.js";
+import { softrFromEnv } from "./softr.js";
 import { checkTurnstile, turnstilePublic } from "./turnstile.js";
 import { handleDocsRequest, serveDocsPage } from "./docs/http.js";
 import {
@@ -67,6 +68,7 @@ export function createApp(options = {}) {
     log: options.hubspotLog,
   };
   const turnstileFetch = options.turnstileFetch || globalThis.fetch;
+  const softr = options.softr || softrFromEnv(config.env, options.softrFetch || globalThis.fetch, { log: options.softrLog });
   const limits = new Map();
   const server = http.createServer((req, res) => {
     handle(req, res, {
@@ -77,6 +79,7 @@ export function createApp(options = {}) {
       sheets,
       limits,
       hubspot,
+      softr,
       turnstileFetch,
       docsStore: options.docsStore,
       documensoFetch: options.documensoFetch,
@@ -211,8 +214,9 @@ async function routeApi(req, res, url, ctx) {
       now: config.now(),
     }));
     const hubspotResult = await forwardIntakeToHubSpot(ctx, fields, saved.lead, req);
+    const softrResult = await forwardIntakeToSoftr(ctx, fields, saved.lead);
     await remember(store, config, "intake");
-    sendJson(res, saved.duplicate ? 200 : 201, intakeResponse(saved, mail, sheetResult, hubspotResult, ctx));
+    sendJson(res, saved.duplicate ? 200 : 201, intakeResponse(saved, mail, sheetResult, hubspotResult, ctx, softrResult));
     return;
   }
   if (req.method === "POST" && url.pathname === "/api/vendors") {
@@ -1003,11 +1007,20 @@ function leadDelivery(config, mailer, sheets) {
     sheetsConfigured: sheets?.configured === true,
     sheetsLiveWrites: sheetsLive,
     notifyConfigured,
+    softrConfigured: softrConfigEnabled(env),
     durable: hubspot || sheetsLive,
   };
 }
 
-function intakeResponse(saved, mail, sheetResult, hubspotResult, ctx) {
+function softrConfigEnabled(env) {
+  return String(env.SOFTR_PUSH_ENABLED || "").trim() === "1"
+    && Boolean(String(env.SOFTR_API_KEY || "").trim())
+    && Boolean(String(env.SOFTR_DATABASE_ID || "").trim())
+    && Boolean(String(env.SOFTR_CLIENTS_TABLE_ID || "").trim())
+    && Boolean(String(env.SOFTR_INTAKE_TABLE_ID || "").trim());
+}
+
+function intakeResponse(saved, mail, sheetResult, hubspotResult, ctx, softrResult = { skipped: true }) {
   const reference = saved.lead.id;
   const base = saved.replay
     ? `Request received. Reference ${reference}. This is the same request, so no second record was saved.`
@@ -1032,8 +1045,25 @@ function intakeResponse(saved, mail, sheetResult, hubspotResult, ctx) {
       skipped: hubspotResult?.skipped === true,
       reason: hubspotResult?.reason || null,
     },
+    softr: {
+      ok: softrResult?.ok === true,
+      skipped: softrResult?.skipped === true,
+      reason: softrResult?.reason || null,
+    },
     message: `${base}${extra}`,
   };
+}
+
+async function forwardIntakeToSoftr(ctx, fields, lead) {
+  try {
+    if (!ctx.softr || typeof ctx.softr.pushIntake !== "function") {
+      return { ok: false, skipped: true, reason: "not_configured" };
+    }
+    return await ctx.softr.pushIntake({ intake: fields, leadId: lead.id });
+  } catch {
+    console.info(JSON.stringify({ event: "softr_intake", leadId: lead.id, ok: false, reason: "request_failed" }));
+    return { ok: false, skipped: false, reason: "request_failed" };
+  }
 }
 
 function receipt(base, mail) {
@@ -1455,6 +1485,17 @@ function serveStatic(req, res, url, rootDir) {
     return;
   }
   if (!fs.existsSync(full) || !fs.statSync(full).isFile()) {
+    const wantsPage = pathname === "/" || !path.extname(pathname) || pathname.endsWith(".html");
+    const missing = path.join(root, "404.html");
+    if (wantsPage && fs.existsSync(missing)) {
+      res.writeHead(404, { "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex, nofollow" });
+      if (req.method === "HEAD") {
+        res.end();
+        return;
+      }
+      fs.createReadStream(missing).pipe(res);
+      return;
+    }
     sendJson(res, 404, { message: "That address was not found." });
     return;
   }

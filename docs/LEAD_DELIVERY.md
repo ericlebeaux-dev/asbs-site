@@ -13,6 +13,8 @@ The local JSON file under `ASBS_DATA_DIR` is still written first. On Render's fr
 
 A new submission id saves one lead, then sends one owner email, one HubSpot post, and one sheet row when those paths are configured. The same submission id returns the original reference and does not send a second email, HubSpot post, or sheet row.
 
+Softr is a later, optional copy. It stays off until `SOFTR_PUSH_ENABLED=1` and the database and table ids are set. See `docs/SOFTR_PUSH.md`. A Softr failure does not change the visitor's "Request received" response, and a retried submission id does not create a second Softr row.
+
 ## Set these on Render at deploy time
 
 Non-secret values:
@@ -39,7 +41,7 @@ Secrets. Leave them out of git. The server does not send mail, post to HubSpot, 
 
 Do not set `ASBS_CUSTOMER_CONFIRMATIONS`. Visitor mail stays off.
 
-`GET /api/health` reports `leads.durable` as true when HubSpot intake is enabled with both ids, or when the sheet writer is configured and `SHEETS_LIVE_WRITES=1`. `leads.notifyConfigured` is true only when Gmail is configured and `ASBS_NOTIFY_EMAIL` is set.
+`GET /api/health` reports `leads.durable` as true when HubSpot intake is enabled with both ids, or when the sheet writer is configured and `SHEETS_LIVE_WRITES=1`. `leads.notifyConfigured` is true only when Gmail is configured and `ASBS_NOTIFY_EMAIL` is set. `leads.softrConfigured` is true only when the Softr flag and all four ids are set. Softr does not make the lead durable.
 
 ## Still open
 
