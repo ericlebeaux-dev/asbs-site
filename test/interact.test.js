@@ -27,8 +27,10 @@ test("the home picker uses existing services and prefills a real intake topic", 
 test("the roadmap is a keyboard tablist and keeps the phase 3 limit", () => {
   assert.match(home, /role="tablist"/);
   assert.match(home, /id="phase-90-panel"[\s\S]*No award is guaranteed/);
-  assert.match(home, /After you decide to move forward, we build this roadmap with you/);
+  assert.match(home, /The 30\/60\/90 roadmap is part of a paid consulting engagement/);
+  assert.match(home, /The initial consultation is free/);
   assert.equal(home.includes("free or paid"), false);
+  assert.equal(home.includes("free giveaway"), false);
   assert.match(interact, /ArrowRight/);
   assert.match(interact, /aria-selected/);
   assert.match(css, /roadmap-line-fill/);

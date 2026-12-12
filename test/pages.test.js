@@ -229,7 +229,7 @@ test("November 10 quick fixes stay within the approved scope", () => {
     assert.equal(header.includes("Approach"), false, file);
     assert.match(header, /href="intake\.html"[^>]*>Request a free consultation/, file);
     assert.match(header, /class="header-call" href="tel:\+12819545167"/, file);
-    assert.match(html, /Monday–Friday, 8:00 a\.m\.–5:00 p\.m\. Central Time/, file);
+    assert.match(html, /Monday–Friday, 9:00 a\.m\.–5:00 p\.m\. Central Time/, file);
     assert.match(html, /\(281\) 954-5167/, file);
     assert.match(html, /property="og:title"/, file);
     assert.match(html, /property="og:url"/, file);

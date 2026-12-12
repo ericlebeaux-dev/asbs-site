@@ -103,7 +103,8 @@ test("HubSpot and Softr share one Client_key and keep notes, consent date, and h
   assert.equal(key, "WEB-5DFACC95");
   const hubspot = buildHubSpotSubmission(saved, { leadId: LEAD_ID, submittedAt: WHEN });
   const fields = Object.fromEntries(hubspot.fields.map((field) => [field.name, field.value]));
-  assert.equal(fields.client_key, key);
+  assert.equal(fields.client_key, undefined);
+  assert.equal(hubspot.fields.some((field) => field.name === "client_key"), false);
   assert.equal(fields.firstname, "Eric");
   assert.equal(fields.lastname, "LeBeaux");
   assert.match(fields.message, /Client key: WEB-5DFACC95/);
@@ -139,6 +140,11 @@ test("public pages keep the consultation free and hide internal handoff copy", (
   for (const file of ["packages.html", "intake.html", "thanks.html"]) {
     assert.equal(/\$\d/.test(fs.readFileSync(file, "utf8")), false, file);
   }
+  const site = ["index.html", "about.html", "contact.html", "services.html", "refund.html", "terms.html", "privacy.html"].map((file) => fs.readFileSync(file, "utf8")).join("\n");
+  assert.equal(/minority-owned|minority-led/i.test(site), false);
+  assert.equal(/opened chemical|product and facility|merchandise/i.test(site), false);
+  assert.match(site, /Monday–Friday, 9:00 a\.m\.–5:00 p\.m\. Central Time/);
+  assert.equal(site.includes("8:00 a.m."), false);
   const home = fs.readFileSync("index.html", "utf8");
   assert.equal((home.match(/You submit in your own name/g) || []).length, 1);
   assert.match(home, /id="credentials"/);

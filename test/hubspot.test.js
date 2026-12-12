@@ -70,7 +70,8 @@ test("intake fields map to the public HubSpot form without a token or tracking c
   assert.match(fields.message, /Service area: Greater Houston/);
   assert.match(fields.message, /Services of interest: Growth, expansion, and readiness/);
   assert.match(fields.message, /Timeline: Next quarter/);
-  assert.equal(fields.client_key, "WEB-5DFACC95");
+  assert.equal(fields.client_key, undefined);
+  assert.equal(submission.fields.some((field) => field.name === "client_key"), false);
   assert.match(fields.message, /Client key: WEB-5DFACC95/);
   assert.match(fields.message, new RegExp(`Submission id: ${LEAD_ID}`));
   assert.match(fields.message, new RegExp(`Submitted: ${SUBMITTED}`));

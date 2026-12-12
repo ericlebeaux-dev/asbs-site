@@ -123,7 +123,6 @@ export function buildHubSpotSubmission(intake, { leadId, submittedAt, pageUri } 
   push("naics", intake.naics);
   push("nigp", intake.nigp);
   push("code_description", codeDescription);
-  push("client_key", clientKeyFromSubmission(leadId));
   push("message", lines.join("\n"));
 
   return {
