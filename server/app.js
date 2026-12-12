@@ -284,7 +284,7 @@ async function routeApi(req, res, url, ctx) {
       email: fields.email,
       phone: fields.phone,
       organization: fields.organization,
-      summaryLines: [`Topic: ${fields.topic}`, `Message: ${fields.message}`],
+      summaryLines: [`Topic: ${fields.topic}`, fields.preferredContact ? `Preferred contact: ${fields.preferredContact}` : "", `Message: ${fields.message}`].filter(Boolean),
     });
     await remember(store, config, "contact");
     sendJson(res, 201, {
@@ -1059,7 +1059,7 @@ async function forwardIntakeToSoftr(ctx, fields, lead) {
     if (!ctx.softr || typeof ctx.softr.pushIntake !== "function") {
       return { ok: false, skipped: true, reason: "not_configured" };
     }
-    return await ctx.softr.pushIntake({ intake: fields, leadId: lead.id });
+    return await ctx.softr.pushIntake({ intake: fields, leadId: lead.id, submittedAt: lead.createdAt });
   } catch {
     console.info(JSON.stringify({ event: "softr_intake", leadId: lead.id, ok: false, reason: "request_failed" }));
     return { ok: false, skipped: false, reason: "request_failed" };

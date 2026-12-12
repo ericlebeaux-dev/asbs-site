@@ -52,8 +52,15 @@
       </picture>
       <p class="eyebrow">No charge</p>
       <h1 id="intakeHeading">Request a free consultation</h1>
-      <p class="welcome-note">You're welcome here. The consultation is free, and there is no obligation to continue.</p>
-      <p>Four details and your consent. Phone and location are optional. This request does not hire ASBS, reserve a time, or authorize a registration, a bid, or a purchase. Office hours are Monday–Friday, 8:00 a.m.–5:00 p.m. Central. Do not include a Social Security number, a password, a bank account, or an identity document.</p>
+      <p>Your name, the business, an email address, the topic, and consent. Phone and location are optional. This request does not hire ASBS, reserve a time, or authorize a registration, a bid, or a purchase. Office hours are Monday–Friday, 9:00 a.m.–5:00 p.m. Central.</p>
+      <p class="phi-note">Do not include health or medical information. ASBS does not collect protected health information on this form. Also leave out a Social Security number, a password, a bank account, or an identity document.</p>
+      <h2>What to bring to your free consultation</h2>
+      <ul class="bring-list">
+        <li>The goal you want to talk about.</li>
+        <li>A solicitation number and due date, if you already have a notice.</li>
+        <li>Your SAM UEI and CAGE code, if the business is registered.</li>
+        <li>Questions about NAICS fit, set-asides, required references, insurance or bonding, or the deadline.</li>
+      </ul>
       <div id="formAlert" role="status" aria-live="polite" hidden></div>
       <form id="intakeForm" class="form-card" novalidate>
         <div class="form-grid">
@@ -67,12 +74,59 @@
               <option value="contracting-readiness">Government contracting opportunities</option>
               <option value="procurement-consulting">Commercial contracting opportunities</option>
               <option value="supply-chain">Operational readiness</option>
+              <option value="nonprofit-funding">Nonprofit funding readiness</option>
               <option value="other">Something else</option>
             </select>
           </label>
           <label>Phone <span class="opt">Optional</span><input type="tel" name="phone" autocomplete="tel"></label>
           <label>Where is the business based? <span class="opt">Optional</span><input name="based" autocomplete="address-level2" placeholder="City, ST" aria-describedby="basedHelp"></label>
           <p id="basedHelp" class="field-help">Leave this blank if you would rather say it on the call. A city and state, such as Dallas, TX, is enough.</p>
+          <details class="fold">
+            <summary>Optional details for the conversation</summary>
+            <div class="form-grid">
+              <label>Preferred contact (Phone or Email) <span class="opt">Optional</span>
+                <select name="preferredContact">
+                  <option value="">No preference</option>
+                  <option value="Phone">Phone</option>
+                  <option value="Email">Email</option>
+                </select>
+              </label>
+              <label>How did you hear about ASBS? <span class="opt">Optional</span>
+                <select name="howHeard">
+                  <option value="">Select if you want</option>
+                  <option value="search">Search</option>
+                  <option value="referral">Someone referred me</option>
+                  <option value="event">An event</option>
+                  <option value="veteran-network">A veteran network</option>
+                  <option value="nonprofit-network">A nonprofit network</option>
+                  <option value="social">Social media</option>
+                  <option value="other">Somewhere else</option>
+                </select>
+              </label>
+              <label>Your budget range <span class="opt">Optional</span>
+                <select name="budgetRange" aria-describedby="budgetHelp">
+                  <option value="">Leave blank</option>
+                  <option value="not-sure">Not sure yet</option>
+                  <option value="under-1000">Under 1,000</option>
+                  <option value="1000-5000">1,000 to 5,000</option>
+                  <option value="5000-15000">5,000 to 15,000</option>
+                  <option value="over-15000">Over 15,000</option>
+                  <option value="prefer-to-discuss">Prefer to discuss</option>
+                </select>
+              </label>
+              <p id="budgetHelp" class="field-help">This is your range, if you already have one. It is not an ASBS fee. Scope and fee are set in a written engagement agreement.</p>
+              <label>Active solicitation number <span class="opt">Optional</span><input name="solicitationNumber" autocomplete="off" maxlength="80"></label>
+              <label>Due date <span class="opt">Optional</span><input type="date" name="dueDate"></label>
+              <label>Prime or sub <span class="opt">Optional</span>
+                <select name="primeOrSub">
+                  <option value="">Not sure yet</option>
+                  <option value="prime">Prime</option>
+                  <option value="sub">Subcontractor</option>
+                  <option value="unsure">Either could fit</option>
+                </select>
+              </label>
+            </div>
+          </details>
           <label class="consent"><input type="checkbox" name="consent" required> I agree that ASBS may contact me about this request. I understand this is not a purchase and not permission for ASBS to act on my behalf.</label>
         </div>
         <div class="hp-field" aria-hidden="true"><label>Company URL<input name="company_url" tabindex="-1" autocomplete="off"></label></div>
@@ -85,9 +139,15 @@
       <div id="intakeConfirm" class="form-card confirm-card" tabindex="-1" hidden>
         <p class="eyebrow">No charge</p>
         <h2>Request received</h2>
-        <p>ASBS has your request. Reference <strong id="confirmRef"></strong>. This does not reserve a time, and it does not hire ASBS. A person still has to confirm any conversation. No response window is promised on this page.</p>
+        <p>ASBS has your request. Reference <strong id="confirmRef"></strong>. This does not reserve a time, and it does not hire ASBS.</p>
+        <h2>What happens next</h2>
+        <ol class="next-steps">
+          <li>A person confirms any conversation with you. This page does not promise a reply time.</li>
+          <li>If you decide to continue, the scope and fee are set in a written engagement agreement.</li>
+          <li>The client portal is invite-only. You will not be asked to log in from this page.</li>
+          <li>You can call <a href="tel:+12819545167">(281) 954-5167</a> or email <a href="mailto:info@americanstandardbusinesssolutions.com">info@americanstandardbusinesssolutions.com</a>.</li>
+        </ol>
         <p id="confirmMail" hidden>A confirmation email was sent to the address you entered.</p>
-        <p>If you need to reach ASBS another way, call <a href="tel:+12819545167">(281) 954-5167</a> or email <a href="mailto:info@americanstandardbusinesssolutions.com">info@americanstandardbusinesssolutions.com</a>.</p>
         <p><a href="/">Back to home</a></p>
       </div>
     </div>
@@ -100,7 +160,7 @@
       <p>Serving Greater Houston, San Antonio, Austin & DFW and surrounding areas<br>People, Process, Solutions, Results</p>
     </div>
     <div>
-      <p><a href="tel:+12819545167">(281) 954-5167</a><br><a href="mailto:info@americanstandardbusinesssolutions.com">info@americanstandardbusinesssolutions.com</a><br>Monday–Friday, 8:00 a.m.–5:00 p.m. Central Time</p>
+      <p><a href="tel:+12819545167">(281) 954-5167</a><br><a href="mailto:info@americanstandardbusinesssolutions.com">info@americanstandardbusinesssolutions.com</a><br>Monday–Friday, 9:00 a.m.–5:00 p.m. Central Time</p>
     </div>
     <div>
       <p><a href="services.html">Services</a><br><a href="packages.html">Engagements</a><br><a href="intake.html">Request a free consultation</a><br><a href="vendors.html">Partner registration</a><br><a href="contact.html#payment">Pay an invoice</a><br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="refund.html">Refunds</a></p>

@@ -6,7 +6,7 @@ Prices for the five consulting packages were approved on October 26, 2026. Onlin
 
 - [x] Approve the five package prices as published: $249, $599, $1,299, $2,499, and $999–$2,499/month. Checkout stays off.
 - [ ] Confirm the Quick Bid pre-purchase call length. The scheduler uses 30 minutes until you say otherwise.
-- [ ] Confirm weekday-only consultations inside 9:00–11:00 a.m. and 1:00–3:00 p.m. Central. Office hours on the contact page remain 8:00 a.m.–5:00 p.m.
+- [ ] Confirm weekday-only consultations inside 9:00–11:00 a.m. and 1:00–3:00 p.m. Central. Office hours on the contact page are Monday–Friday, 9:00 a.m.–5:00 p.m. Central Time.
 - [ ] Confirm 24 hours of minimum notice and 15 minutes between appointments.
 - [ ] Decide whether unpublished contract work may be named on the site. It was not added.
 - [ ] Provide a LinkedIn company URL if you want it linked. None was on the current site.

@@ -264,6 +264,7 @@
         body.businessState = based.slice(comma + 1).trim();
       }
       body.consent = body.consent === true;
+      attachAttribution(body);
       body.formStartedAt = formStartedAt;
       body.clientSubmissionId = submissionId();
       if (turnstileRequired && !turnstileToken) {
@@ -375,6 +376,14 @@
       var alert = document.getElementById("formAlert");
       var body = window.ASBS.formData(form);
       body.consent = body.consent === true;
+      attachAttribution(body);
+      var phone = form.querySelector('[name="phone"]');
+      var phoneDigits = phone ? String(phone.value || "").replace(/\D/g, "") : "";
+      if (phoneDigits.length > 0 && phoneDigits.length < 10) {
+        window.ASBS.showMessage(alert, "Enter a phone number with at least 10 digits, or leave it blank.", "error");
+        if (phone) phone.focus();
+        return;
+      }
       var button = form.querySelector("[type=submit]");
       button.disabled = true;
       try {
@@ -481,16 +490,41 @@
     if (window.ASBS && window.ASBS.turnstileSiteKey) arm(window.ASBS.turnstileSiteKey);
   }
 
+  var TOPIC_ALIASES = {"growth":"operations","growth-and-expansion":"operations","readiness":"supply-chain","business-readiness":"supply-chain","operational-readiness":"supply-chain","government":"contracting-readiness","government-opportunities":"contracting-readiness","government-contracting":"contracting-readiness","commercial":"procurement-consulting","commercial-opportunities":"procurement-consulting","pursue":"contracting-readiness","pursue-or-pass":"contracting-readiness","janitorial":"operations","supplies":"operations","facility-support":"operations","facilities-support":"operations","free-consultation":"operations","veteran":"contracting-readiness","veteran-owned":"contracting-readiness","veterans":"contracting-readiness","nonprofit":"nonprofit-funding","nonprofits":"nonprofit-funding","nonprofit-funding-readiness":"nonprofit-funding","bid-readiness-assessment":"contracting-readiness","quick-bid-review":"contracting-readiness","sam-registration-prep":"contracting-readiness","registration-bundle":"contracting-readiness","certification-support":"contracting-readiness","contractor-launch":"contracting-readiness","monitor":"contracting-readiness","starter-bid":"contracting-readiness","full-capture":"contracting-readiness"};
+
+  TOPIC_ALIASES["contractor-" + "starter"] = "operations";
+  TOPIC_ALIASES["registration-" + "accelerator"] = "contracting-readiness";
+  TOPIC_ALIASES["growth-" + "partner"] = "operations";
+
+  function resolveTopic(requested, options) {
+    var value = String(requested || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    if (!value) return "";
+    var allowed = {};
+    options.forEach(function (option) { allowed[option] = true; });
+    if (allowed[value]) return value;
+    var alias = TOPIC_ALIASES[value];
+    if (alias && allowed[alias]) return alias;
+    return "";
+  }
+
+  function attachAttribution(body) {
+    var attr = window.ASBS && window.ASBS.attribution ? window.ASBS.attribution() : {};
+    if (attr.source) body.utmSource = attr.source;
+    if (attr.medium) body.utmMedium = attr.medium;
+    if (attr.campaign) body.utmCampaign = attr.campaign;
+    if (attr.landingPage) body.landingPage = attr.landingPage;
+  }
+
   function prefillInterest(form) {
     var params;
     try { params = new URLSearchParams(location.search); } catch (error) { return; }
-    var requested = String(params.get("topic") || params.get("serviceInterest") || "").trim();
-    if (!/^[a-z0-9-]{1,40}$/.test(requested)) return;
+    var requested = String(params.get("topic") || params.get("serviceInterest") || "");
     var select = form.querySelector('[name="serviceInterest"]');
     if (!select) return;
-    var match = Array.prototype.some.call(select.options, function (option) { return option.value === requested; });
-    if (!match) return;
-    select.value = requested;
+    var options = Array.prototype.map.call(select.options, function (option) { return option.value; }).filter(Boolean);
+    var resolved = resolveTopic(requested, options);
+    if (!resolved) return;
+    select.value = resolved;
   }
 
   document.addEventListener("DOMContentLoaded", function () {

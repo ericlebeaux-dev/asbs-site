@@ -19,15 +19,18 @@ test("the home picker uses existing services and prefills a real intake topic", 
     assert.match(intake, new RegExp(`<option value="${topic}">`));
   }
   assert.match(forms, /params\.get\("topic"\)/);
-  assert.match(forms, /select\.value = requested/);
+  assert.match(forms, /select\.value = resolved/);
+  assert.match(forms, /function resolveTopic/);
   assert.equal(home.includes("href=\"intake.html?topic=pursue\""), false);
 });
 
 test("the roadmap is a keyboard tablist and keeps the phase 3 limit", () => {
   assert.match(home, /role="tablist"/);
   assert.match(home, /id="phase-90-panel"[\s\S]*No award is guaranteed/);
-  assert.match(home, /After you decide to move forward, we build this roadmap with you/);
+  assert.match(home, /The 30\/60\/90 roadmap is part of a paid consulting engagement/);
+  assert.match(home, /The initial consultation is free/);
   assert.equal(home.includes("free or paid"), false);
+  assert.equal(home.includes("free giveaway"), false);
   assert.match(interact, /ArrowRight/);
   assert.match(interact, /aria-selected/);
   assert.match(css, /roadmap-line-fill/);
@@ -36,17 +39,18 @@ test("the roadmap is a keyboard tablist and keeps the phase 3 limit", () => {
 
 test("the self-check stays on the page and the FAQ uses existing answers", () => {
   assert.match(home, /Are you ready to pursue government contracts\?/);
-  assert.match(home, /Five yes-or-no questions about registrations, a capability narrative, capacity, paperwork, and insurance and bonding\./);
+  assert.match(home, /Five yes-or-no questions about SAM registration, NAICS and set-aside fit, mandatory references, insurance and bonding, and the deadline\./);
   assert.match(home, /This is a self-check, not advice/);
   assert.match(home, /<h2>Common questions<\/h2>/);
   assert.match(interact, /Areas to work on:/);
+  assert.match(interact, /SAM UEI and CAGE/);
   assert.equal(home.includes("already described"), false);
   assert.equal(home.includes("from this site"), false);
   assert.equal(interact.includes("already described"), false);
   assert.equal((home.match(/<fieldset>/g) || []).length, 5);
   assert.match(home, /data-self-check-run/);
   assert.match(home, /onsubmit="return false"/);
-  for (const name of ["registrations", "narrative", "capacity", "paperwork", "bonding"]) {
+  for (const name of ["sam", "naics", "references", "bonding", "deadline"]) {
     assert.match(home, new RegExp(`name="${name}"`));
   }
   assert.equal((home.match(/<details>/g) || []).length >= 4, true);

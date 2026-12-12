@@ -63,9 +63,10 @@ test("public consulting pages do not publish package prices and checkout stays o
   ]) {
     assert.equal(html.toLowerCase().includes(blocked.toLowerCase()), false, blocked);
   }
-  assert.match(html, /Online checkout is off/);
-  assert.match(html, /there is no checkout on this page/i);
-  assert.match(html, /Paid work begins only after a written agreement/);
+  assert.equal(/online checkout is off/i.test(html), false);
+  assert.match(html, /Paid work begins only after a written engagement agreement/);
+  assert.match(html, /scope and fee are set in a written engagement agreement/i);
+  assert.equal(html.includes("buy.stripe.com"), false);
   assert.match(read("assets/css/site.css"), /PROVISIONAL THEME/);
   assert.match(read("assets/css/site.css"), /--asbs-navy/);
   assert.match(read("assets/css/site.css"), /prefers-reduced-motion/);
@@ -228,7 +229,7 @@ test("November 10 quick fixes stay within the approved scope", () => {
     assert.equal(header.includes("Approach"), false, file);
     assert.match(header, /href="intake\.html"[^>]*>Request a free consultation/, file);
     assert.match(header, /class="header-call" href="tel:\+12819545167"/, file);
-    assert.match(html, /Monday–Friday, 8:00 a\.m\.–5:00 p\.m\. Central Time/, file);
+    assert.match(html, /Monday–Friday, 9:00 a\.m\.–5:00 p\.m\. Central Time/, file);
     assert.match(html, /\(281\) 954-5167/, file);
     assert.match(html, /property="og:title"/, file);
     assert.match(html, /property="og:url"/, file);

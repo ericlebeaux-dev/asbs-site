@@ -1,3 +1,5 @@
+import { clientKeyFromSubmission } from "./softr.js";
+
 export const HUBSPOT_PORTAL_ID = "247883336";
 export const HUBSPOT_FORM_GUID = "2f694034-1873-43f6-b6f8-f57264d7c5f8";
 export const HUBSPOT_TIMEOUT_MS = 8000;
@@ -9,6 +11,7 @@ const INTEREST_LABELS = {
   "contracting-readiness": "Government contracting opportunities",
   "procurement-consulting": "Commercial contracting opportunities",
   "supply-chain": "Operational readiness",
+  "nonprofit-funding": "Nonprofit funding readiness",
   other: "Something else",
 };
 
@@ -38,11 +41,11 @@ export function hubspotIntakeTarget(env = {}) {
 
 export function splitName(name) {
   const cleaned = String(name || "").trim().replace(/\s+/g, " ");
-  const space = cleaned.indexOf(" ");
+  const space = cleaned.lastIndexOf(" ");
   if (space === -1) return { firstname: cleaned, lastname: "" };
   return {
     firstname: cleaned.slice(0, space),
-    lastname: cleaned.slice(space + 1).trim(),
+    lastname: cleaned.slice(space + 1),
   };
 }
 
@@ -94,6 +97,16 @@ export function buildHubSpotSubmission(intake, { leadId, submittedAt, pageUri } 
   if (text(intake.code_description) && text(intake.businessDescription)) {
     add("Business description", intake.businessDescription);
   }
+  add("Preferred contact", intake.preferredContact);
+  add("How heard", intake.howHeard);
+  add("Budget range", intake.budgetRange);
+  add("Solicitation", intake.solicitationNumber);
+  add("Due date", intake.dueDate);
+  add("Prime or sub", intake.primeOrSub);
+  const utm = [intake.utmSource, intake.utmMedium, intake.utmCampaign].map(text).filter(Boolean).join("/");
+  add("UTM", utm);
+  add("Landing page", intake.landingPage);
+  add("Client key", clientKeyFromSubmission(leadId));
   add("Submission id", leadId);
   add("Submitted", submittedAt);
 

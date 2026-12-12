@@ -55,11 +55,11 @@ test("intake fields map to the public HubSpot form without a token or tracking c
   });
   const fields = fieldMap(submission);
   assert.deepEqual(splitName(saved.name), {
-    firstname: "TEST",
-    lastname: "ASBS HubSpot Sync - Do Not Contact",
+    firstname: "TEST ASBS HubSpot Sync - Do Not",
+    lastname: "Contact",
   });
-  assert.equal(fields.firstname, "TEST");
-  assert.equal(fields.lastname, "ASBS HubSpot Sync - Do Not Contact");
+  assert.equal(fields.firstname, "TEST ASBS HubSpot Sync - Do Not");
+  assert.equal(fields.lastname, "Contact");
   assert.equal(fields.email, "asbs-hubspot-test-20261110@example.com");
   assert.equal(fields.phone, "000-000-0000");
   assert.equal(fields.company, "TEST - delete me");
@@ -70,6 +70,9 @@ test("intake fields map to the public HubSpot form without a token or tracking c
   assert.match(fields.message, /Service area: Greater Houston/);
   assert.match(fields.message, /Services of interest: Growth, expansion, and readiness/);
   assert.match(fields.message, /Timeline: Next quarter/);
+  assert.equal(fields.client_key, undefined);
+  assert.equal(submission.fields.some((field) => field.name === "client_key"), false);
+  assert.match(fields.message, /Client key: WEB-5DFACC95/);
   assert.match(fields.message, new RegExp(`Submission id: ${LEAD_ID}`));
   assert.match(fields.message, new RegExp(`Submitted: ${SUBMITTED}`));
   assert.equal(submission.context.pageUri, INTAKE_PAGE_URI);
@@ -83,6 +86,14 @@ test("intake fields map to the public HubSpot form without a token or tracking c
   assert.equal(hubspotConfigFromEnv({}).formGuid, HUBSPOT_FORM_GUID);
   assert.equal(HUBSPOT_TIMEOUT_MS, 8000);
   assert.equal(splitName("Ada").lastname, "");
+  assert.deepEqual(splitName("Eric LeBeaux"), { firstname: "Eric", lastname: "LeBeaux" });
+  assert.deepEqual(splitName("Mary Ann Smith"), { firstname: "Mary Ann", lastname: "Smith" });
+  const single = fieldMap(buildHubSpotSubmission(intake({ name: "Ada" }), { leadId: LEAD_ID, submittedAt: SUBMITTED }));
+  assert.equal(single.firstname, "Ada");
+  assert.equal(single.lastname, undefined);
+  const spaced = fieldMap(buildHubSpotSubmission(intake({ name: "  Eric   LeBeaux  " }), { leadId: LEAD_ID, submittedAt: SUBMITTED }));
+  assert.equal(spaced.firstname, "Eric");
+  assert.equal(spaced.lastname, "LeBeaux");
 });
 
 test("HubSpot retries once after a timeout or 5xx and does not retry a 4xx", async () => {
