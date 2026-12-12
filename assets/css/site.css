@@ -1378,3 +1378,78 @@ html.motion .roadmap-line.is-drawn .roadmap-line-fill {
 
   html.motion .roadmap-line-fill { width: 100%; }
 }
+
+.founder-line {
+  max-width: 40rem;
+  margin: 0.85rem 0 0;
+}
+
+.deliverable {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0.4rem 0 0;
+}
+
+.deliverable dt {
+  font-weight: 700;
+  color: var(--asbs-navy);
+}
+
+.deliverable dd { margin: 0; }
+
+.fold {
+  margin-top: 1rem;
+  border: 1px solid var(--asbs-line);
+  border-radius: var(--radius);
+  background: var(--asbs-paper);
+  padding: 0.2rem 1rem 0.9rem;
+}
+
+.fold > summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--asbs-navy);
+}
+
+.credential-codes {
+  margin: 0.8rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.credential-codes li { margin: 0.35rem 0; }
+
+.segment-grid,
+.tier-grid,
+.module-grid {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.next-steps { margin: 0; padding-left: 1.2rem; }
+
+.next-steps li { margin: 0.45rem 0; }
+
+.checklist { margin: 0.4rem 0 1rem; }
+
+.bring-list { margin: 0.2rem 0 1rem; padding-left: 1.15rem; }
+
+.phi-note {
+  border-left: 3px solid var(--asbs-navy);
+  padding: 0.15rem 0 0.15rem 0.8rem;
+}
+
+@media (min-width: 800px) {
+  .segment-grid,
+  .tier-grid { grid-template-columns: 1fr 1fr; }
+  .tier-grid.three { grid-template-columns: repeat(3, 1fr); }
+  .module-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 640px) {
+  .deliverable { grid-template-columns: 1fr; }
+  .deliverable dt { margin-top: 0.45rem; }
+}

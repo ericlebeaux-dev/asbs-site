@@ -41,6 +41,8 @@
         { "id": "i_services", "name": "services_interested", "type": "SINGLE_LINE_TEXT" },
         { "id": "i_timeline", "name": "timeline", "type": "SINGLE_LINE_TEXT" },
         { "id": "i_consultation", "name": "consultation_type", "type": "SINGLE_LINE_TEXT" },
+        { "id": "i_notes", "name": "intake_notes", "type": "LONG_TEXT" },
+        { "id": "i_consent_date", "name": "consent_date", "type": "DATE" },
         { "id": "i_client_key", "name": "Client_key", "type": "SINGLE_LINE_TEXT" },
         { "id": "i_stage", "name": "Stage", "type": "SELECT", "options": { "choices": [{ "id": "stage-lead", "label": "Lead" }] } },
         { "id": "i_submitted", "name": "Submitted_at", "type": "DATETIME" }

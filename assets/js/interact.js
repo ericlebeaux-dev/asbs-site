@@ -118,11 +118,11 @@
     var result = form.querySelector("[data-self-check-result]");
     if (!button || !result) return;
     var items = [
-      ["registrations", "Registrations"],
-      ["narrative", "Capability narrative"],
-      ["capacity", "Capacity"],
-      ["paperwork", "Paperwork"],
-      ["bonding", "Insurance and bonding"]
+      ["sam", "SAM UEI and CAGE"],
+      ["naics", "NAICS and set-aside fit"],
+      ["references", "Mandatory references"],
+      ["bonding", "Insurance, COI, and bonding"],
+      ["deadline", "Deadline compliance"]
     ];
     function show() {
       var missing = [];

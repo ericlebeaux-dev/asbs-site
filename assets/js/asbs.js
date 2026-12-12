@@ -39,13 +39,19 @@
 
   function rememberAttribution() {
     var params;
-    try { params = new URLSearchParams(location.search); } catch (error) { return; }
+    try { params = new URLSearchParams(location.search); } catch (error) { params = new URLSearchParams(); }
     var source = token(params.get("utm_source"), 40);
     var medium = token(params.get("utm_medium"), 40);
     var campaign = token(params.get("utm_campaign"), 40);
-    if (!source && !medium && !campaign) return;
     try {
-      sessionStorage.setItem("asbs.utm", JSON.stringify({ source: source, medium: medium, campaign: campaign }));
+      if (!sessionStorage.getItem("asbs.landing")) {
+        var landing = String((location.pathname || "/") + (location.search || ""));
+        landing = landing.replace(/[^\w./?&=%:+-]/g, "").slice(0, 180);
+        sessionStorage.setItem("asbs.landing", landing || "/");
+      }
+      if (source || medium || campaign) {
+        sessionStorage.setItem("asbs.utm", JSON.stringify({ source: source, medium: medium, campaign: campaign }));
+      }
     } catch (error) { /* Analytics can run without storage. */ }
   }
 
@@ -65,10 +71,14 @@
   function attribution() {
     var utm = {};
     try { utm = JSON.parse(sessionStorage.getItem("asbs.utm") || "{}") || {}; } catch (error) { utm = {}; }
+    var landing = "";
+    try { landing = String(sessionStorage.getItem("asbs.landing") || ""); } catch (error) { landing = ""; }
+    landing = landing.replace(/[^\w./?&=%:+-]/g, "").slice(0, 180);
     return {
       source: token(utm.source, 40),
       medium: token(utm.medium, 40),
       campaign: token(utm.campaign, 40),
+      landingPage: landing,
       device: viewport(),
       sessionId: token(sessionId(), 80)
     };
@@ -257,7 +267,7 @@
     });
   }
 
-  window.ASBS = { apiFetch: apiFetch, submitForm: submitForm, track: track, showMessage: showMessage, formData: formData, cfg: cfg };
+  window.ASBS = { apiFetch: apiFetch, submitForm: submitForm, track: track, showMessage: showMessage, formData: formData, attribution: attribution, cfg: cfg };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();

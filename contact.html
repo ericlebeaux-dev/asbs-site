@@ -61,7 +61,14 @@
         <label>Name *<input name="name" required autocomplete="name"></label>
         <label>Business name *<input name="organization" required autocomplete="organization"></label>
         <label>Email *<input type="email" name="email" required autocomplete="email"></label>
-        <label>Phone *<input type="tel" name="phone" required autocomplete="tel"></label>
+        <label>Phone <span class="opt">Optional</span><input type="tel" name="phone" autocomplete="tel"></label>
+        <label class="full">Preferred contact (Phone or Email) <span class="opt">Optional</span>
+          <select name="preferredContact">
+            <option value="">No preference</option>
+            <option value="Phone">Phone</option>
+            <option value="Email">Email</option>
+          </select>
+        </label>
         <label class="full">Topic *
           <select name="topic" required><option value="">Select</option><option value="consulting">Consulting</option><option value="quote">Project inquiry</option><option value="vendor">Partner or specialist</option><option value="invoice">Existing invoice</option><option value="other">Other</option></select>
         </label>

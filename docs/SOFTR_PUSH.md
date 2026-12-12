@@ -56,13 +56,16 @@ An empty value is not sent. If a table would have no fields, that create call is
 | `industry` | Industry, when the request includes one |
 | `timeline` | Timeline, when the request includes one |
 | `consultation_type` | Consultation type, when the request includes one |
-| `how_heard` | Lead source, when the request includes one |
+| `how_heard` | How the person heard about ASBS, plus UTM and landing page when the request includes them |
+| `preferred_contact_method` | Preferred contact, when the request includes Phone or Email |
 | `services_interested` | Topic, when the column is text or the topic is one of its options |
+| `intake_notes` | Notes, plus optional scoping lines. Skipped only when the column is missing or Softr rejects it |
+| `consent_date` | The date consent was given. Skipped only when the column is missing or Softr rejects it |
 | `Client_key` | Same key as Clients |
 | `Stage` | `Lead`, when that option exists |
 | `Submitted_at` | Submission time |
 
-Notes and consent have no column on these tables, so they are dropped. `contact_title`, `preferred_contact_method`, `best_time_to_reach`, `business_zip`, `website`, and `main_goal` are left blank because the website intake does not collect them. Tests use `test/fixtures/softr-tables.json`, a recorded copy of these column names. They do not call Softr and do not contain an API key. The running server still loads the live table list, including any other snake_case columns, and ignores the ones it does not map.
+`intake_notes` and `consent_date` are written when those columns exist. If Softr rejects the row because of one of those columns, the server retries once without them. `contact_title`, `best_time_to_reach`, `business_zip`, `website`, and `main_goal` stay blank because the website intake does not collect them. `preferred_contact_method` is filled only when the person chooses Phone or Email. Tests use `test/fixtures/softr-tables.json`, a recorded copy of these column names. They do not call Softr and do not contain an API key. The running server still loads the live table list, including any other snake_case columns, and ignores the ones it does not map.
 
 ## Free plan
 

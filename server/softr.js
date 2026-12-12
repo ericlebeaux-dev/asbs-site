@@ -84,6 +84,25 @@ export function softrFromEnv(env = process.env, fetchImpl = globalThis.fetch, { 
     return payload.data || null;
   }
 
+  async function createResilient(tableId, fields, optionalFields, dropped) {
+    try {
+      return await createRecord(tableId, fields);
+    } catch (error) {
+      if (Number(error.status) !== 400) throw error;
+      const next = { ...fields };
+      const removed = [];
+      for (const item of optionalFields || []) {
+        if (item.id in next) {
+          delete next[item.id];
+          removed.push(item.source);
+        }
+      }
+      if (!removed.length || !Object.keys(next).length) throw error;
+      dropped.push(...removed);
+      return await createRecord(tableId, next);
+    }
+  }
+
   return {
     configured: config.configured,
     async pushIntake({ intake, leadId, submittedAt: when } = {}) {
@@ -104,7 +123,7 @@ export function softrFromEnv(env = process.env, fetchImpl = globalThis.fetch, { 
           clientId = client?.id || null;
         }
         if (Object.keys(intakeBuilt.fields).length) {
-          const row = await createRecord(config.intakeTableId, intakeBuilt.fields);
+          const row = await createResilient(config.intakeTableId, intakeBuilt.fields, intakeBuilt.optionalFields, dropped);
           intakeId = row?.id || null;
         }
         if (!clientId && !intakeId) {
@@ -151,7 +170,36 @@ export function clientEntries(intake = {}, leadId = "", submittedAt = "") {
   ];
 }
 
+export function howHeardValue(intake = {}) {
+  const heard = text(intake.howHeard);
+  const utm = [intake.utmSource, intake.utmMedium, intake.utmCampaign].map(text).filter(Boolean);
+  const bits = [];
+  if (heard) bits.push(heard);
+  if (utm.length) bits.push(`utm:${utm.join("/")}`);
+  if (text(intake.landingPage)) bits.push(`land:${text(intake.landingPage)}`);
+  return bits.join(" | ") || text(intake.leadSource);
+}
+
+export function intakeNotes(intake = {}) {
+  const lines = [];
+  if (text(intake.notes)) lines.push(text(intake.notes));
+  const add = (label, value) => {
+    const line = text(value);
+    if (line) lines.push(`${label}: ${line}`);
+  };
+  add("Preferred contact", intake.preferredContact);
+  add("Budget range", intake.budgetRange);
+  add("Solicitation", intake.solicitationNumber);
+  add("Due date", intake.dueDate);
+  add("Prime or sub", intake.primeOrSub);
+  if (text(intake.howHeard) || text(intake.utmSource) || text(intake.utmMedium) || text(intake.utmCampaign) || text(intake.landingPage)) {
+    add("Attribution", howHeardValue(intake));
+  }
+  return lines.join("\n");
+}
+
 export function intakeEntries(intake = {}, leadId = "", submittedAt = "") {
+  const consentWhen = intake.consent === true ? (text(intake.consentAt) || text(submittedAt)) : "";
   return [
     entry("contact_name", intake.name, "name"),
     entry("contact_email", intake.email, "email"),
@@ -163,10 +211,11 @@ export function intakeEntries(intake = {}, leadId = "", submittedAt = "") {
     entry("industry", intake.industry, "industry"),
     entry("timeline", intake.timeline, "timeline"),
     entry("consultation_type", intake.consultationType, "consultation_type"),
-    entry("how_heard", intake.leadSource, "how_heard"),
+    entry("how_heard", howHeardValue(intake), "how_heard"),
+    entry("preferred_contact_method", intake.preferredContact, "preferred_contact"),
     entry("services_interested", intake.serviceInterest, "topic"),
-    entry("notes", intake.notes, "notes"),
-    entry("consent", intake.consent === true ? "yes" : "", "consent"),
+    entry("intake_notes", intakeNotes(intake), "intake_notes", true),
+    entry("consent_date", consentWhen, "consent_date", true),
     entry("Client_key", clientKeyFromSubmission(leadId), "client_key"),
     entry("Stage", "Lead", "stage"),
     entry("Submitted_at", submittedAt, "submitted_at"),
@@ -176,6 +225,7 @@ export function intakeEntries(intake = {}, leadId = "", submittedAt = "") {
 export function writeFields(fieldDefs, entries) {
   const fields = {};
   const dropped = [];
+  const optionalFields = [];
   const list = Array.isArray(fieldDefs) ? fieldDefs : [];
   for (const item of entries) {
     if (!text(item.value)) continue;
@@ -194,12 +244,13 @@ export function writeFields(fieldDefs, entries) {
       continue;
     }
     fields[match.id] = written;
+    if (item.optional) optionalFields.push({ id: match.id, source: item.source });
   }
-  return { fields, dropped };
+  return { fields, dropped, optionalFields };
 }
 
-function entry(column, value, source) {
-  return { column, value: text(value), source };
+function entry(column, value, source, optional = false) {
+  return { column, value: text(value), source, optional };
 }
 
 function coerceField(field, value) {

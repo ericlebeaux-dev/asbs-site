@@ -284,7 +284,7 @@ async function routeApi(req, res, url, ctx) {
       email: fields.email,
       phone: fields.phone,
       organization: fields.organization,
-      summaryLines: [`Topic: ${fields.topic}`, `Message: ${fields.message}`],
+      summaryLines: [`Topic: ${fields.topic}`, fields.preferredContact ? `Preferred contact: ${fields.preferredContact}` : "", `Message: ${fields.message}`].filter(Boolean),
     });
     await remember(store, config, "contact");
     sendJson(res, 201, {

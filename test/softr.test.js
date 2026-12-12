@@ -95,14 +95,17 @@ test("a configured push maps the real Clients and Intake_Submissions columns", a
   assert.equal(intakeBody.i_consultation, "free consultation");
   assert.equal(intakeBody.i_how_heard, "website");
   assert.equal(intakeBody.i_services, "contracting-readiness");
+  assert.equal(intakeBody.i_notes, "A readiness question.");
+  assert.equal(intakeBody.i_consent_date, "2026-12-10");
   assert.equal(intakeBody.i_client_key, "WEB-66666666");
   assert.equal(intakeBody.i_stage, "Lead");
   assert.equal(intakeBody.i_submitted, WHEN);
   assert.equal(intakeBody.i_goal, undefined);
   assert.equal(intakeBody.i_contact_title, undefined);
+  assert.equal(intakeBody.i_preferred, undefined);
   assert.equal(intakeBody.i_zip, undefined);
-  assert.equal(result.dropped.includes("notes"), true);
-  assert.equal(result.dropped.includes("consent"), true);
+  assert.equal(result.dropped.includes("intake_notes"), false);
+  assert.equal(result.dropped.includes("consent_date"), false);
   assert.equal(JSON.stringify(logs).includes("preview.person@example.com"), false);
   assert.equal(JSON.stringify(logs).includes("A readiness question"), false);
 });
@@ -152,6 +155,36 @@ test("a select value that is not an option is dropped and an empty record is not
     [{ column: "Phone", value: "1".repeat(40), source: "phone" }],
   );
   assert.equal(phone.fields.c_phone.length, 25);
+});
+
+test("intake_notes and consent_date are skipped when those columns are not on the table", () => {
+  const fields = TABLES.data[1].fields.filter((field) => field.name !== "intake_notes" && field.name !== "consent_date");
+  const built = writeFields(fields, [
+    { column: "contact_name", value: "Preview Person", source: "name" },
+    { column: "intake_notes", value: "A note", source: "intake_notes", optional: true },
+    { column: "consent_date", value: WHEN, source: "consent_date", optional: true },
+  ]);
+  assert.deepEqual(built.fields, { i_contact_name: "Preview Person" });
+  assert.deepEqual(built.dropped.sort(), ["consent_date", "intake_notes"]);
+});
+
+test("a Softr 400 on intake_notes or consent_date retries once without those columns", async () => {
+  let intakePosts = 0;
+  const client = softrFromEnv(ENV, async (url, options = {}) => {
+    const target = String(url);
+    if (target.endsWith("/tables")) return json(TABLES);
+    if (target.includes("/tables/intake/")) {
+      intakePosts += 1;
+      if (intakePosts === 1) return new Response("{\"message\":\"unknown field\"}", { status: 400 });
+      return json({ data: { id: "intake-row", fields: {} } });
+    }
+    return json({ data: { id: "clients-row", fields: {} } });
+  });
+  const result = await client.pushIntake({ intake: intake(), leadId: LEAD_ID, submittedAt: WHEN });
+  assert.equal(result.ok, true);
+  assert.equal(intakePosts, 2);
+  assert.equal(result.dropped.includes("intake_notes"), true);
+  assert.equal(result.dropped.includes("consent_date"), true);
 });
 
 test("a Softr failure does not reject the saved intake", async () => {

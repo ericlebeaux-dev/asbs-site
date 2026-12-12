@@ -34,11 +34,26 @@ export const SERVICE_INTERESTS = [
   "procurement-consulting",
   "supply-chain",
   "operations",
+  "nonprofit-funding",
   "janitorial",
   "supplies",
   "facility-support",
   "other",
 ];
+
+export const HOW_HEARD = [
+  "referral",
+  "search",
+  "event",
+  "veteran-network",
+  "nonprofit-network",
+  "social",
+  "other",
+];
+
+export const PREFERRED_CONTACTS = ["Phone", "Email"];
+
+export const PRIME_OR_SUB = ["prime", "sub", "unsure"];
 
 export const BUDGET_RANGES = [
   "not-sure",
@@ -346,8 +361,9 @@ export function validateIntake(body) {
     "Contracting interest",
   ));
   const location = intakeLocation(body);
+  const howHeard = cleanChoice(body.howHeard, HOW_HEARD, "How you heard about ASBS");
   const leadSource = body.leadSource == null
-    ? "website"
+    ? (LEAD_SOURCES.includes(howHeard) ? howHeard : "website")
     : cleanChoice(body.leadSource, LEAD_SOURCES, "Lead source");
   return {
     ...contact,
@@ -357,6 +373,15 @@ export function validateIntake(body) {
     businessDescription: cleanText(body.businessDescription, 2000),
     industry: cleanText(body.industry, 120),
     serviceInterest: cleanChoice(body.serviceInterest, SERVICE_INTERESTS, "Service interest", { required: true }),
+    preferredContact: cleanChoice(body.preferredContact, PREFERRED_CONTACTS, "Preferred contact"),
+    howHeard,
+    solicitationNumber: cleanText(body.solicitationNumber, 80),
+    dueDate: cleanDueDate(body.dueDate),
+    primeOrSub: cleanChoice(body.primeOrSub, PRIME_OR_SUB, "Prime or sub"),
+    utmSource: cleanToken(body.utmSource, 40),
+    utmMedium: cleanToken(body.utmMedium, 40),
+    utmCampaign: cleanToken(body.utmCampaign, 40),
+    landingPage: cleanLanding(body.landingPage),
     contractingLevel: contracting,
     naics: normalizeNaics(body.naics),
     nigp: normalizeNigp(body.nigp),
@@ -440,6 +465,31 @@ export function validateQuote(body) {
   };
 }
 
+function cleanDueDate(value) {
+  const text = cleanText(value, 40);
+  if (!text) return "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) throw httpError(400, "Enter a due date as YYYY-MM-DD, or leave it blank.", ["Due date"]);
+  const parsed = new Date(`${text}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== text) {
+    throw httpError(400, "Enter a due date as YYYY-MM-DD, or leave it blank.", ["Due date"]);
+  }
+  return text;
+}
+
+function cleanToken(value, max) {
+  const text = cleanText(value, max);
+  if (!text) return "";
+  if (!/^[A-Za-z0-9_.:-]{1,80}$/.test(text)) return "";
+  return text;
+}
+
+function cleanLanding(value) {
+  const text = cleanText(value, 180);
+  if (!text) return "";
+  if (!/^[/A-Za-z0-9_.:?&=%+-]{1,180}$/.test(text)) return "";
+  return text;
+}
+
 function optionalPhone(value) {
   const phone = cleanText(value, 40);
   if (!phone) return "";
@@ -449,12 +499,17 @@ function optionalPhone(value) {
 }
 
 export function validateInquiry(body) {
-  const contact = contactBase(body);
+  const contact = contactBase(body, { phoneRequired: false });
   return {
     ...contact,
     role: "customer",
     topic: cleanChoice(body.topic, ["quote", "consulting", "vendor", "invoice", "other"], "Topic", { required: true }),
     message: cleanText(body.message, 4000, { required: true, label: "Message" }),
+    preferredContact: cleanChoice(body.preferredContact, PREFERRED_CONTACTS, "Preferred contact"),
+    utmSource: cleanToken(body.utmSource, 40),
+    utmMedium: cleanToken(body.utmMedium, 40),
+    utmCampaign: cleanToken(body.utmCampaign, 40),
+    landingPage: cleanLanding(body.landingPage),
     leadSource: "website",
     serviceInterest: body.topic === "consulting" ? "contracting-readiness" : body.topic === "quote" ? "supplies" : "other",
   };
