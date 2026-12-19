@@ -36,7 +36,7 @@ test("new service sections and sources are present", () => {
     assert.match(html[file], /It isn't legal advice/);
     assert.match(html[file], /<h[23]>Sources<\/h[23]>/);
     assert.match(html[file], /Request a free consultation/);
-    assert.match(html[file], /\(281\) 954-5167/);
+    assert.match(html[file], /\(281\) 925-7980/);
   }
 });
 

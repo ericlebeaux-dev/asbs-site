@@ -135,7 +135,7 @@ test("public pages keep the consultation free and hide internal handoff copy", (
     const html = fs.readFileSync(file, "utf8");
     assert.equal(/katy/i.test(html), false, file);
     assert.equal(/cash offer|this app|major bids/i.test(html), false, file);
-    assert.match(html, /\(281\) 954-5167/);
+    assert.match(html, /\(281\) 925-7980/);
   }
   for (const file of ["packages.html", "intake.html", "thanks.html"]) {
     assert.equal(/\$\d/.test(fs.readFileSync(file, "utf8")), false, file);

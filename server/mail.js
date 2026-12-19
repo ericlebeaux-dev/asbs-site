@@ -123,7 +123,7 @@ export function buildMessages(submission, { customerSent = true, customerConfirm
     "",
     "Eric LeBeaux",
     "American Standard Business Solutions",
-    "(281) 954-5167",
+    "(281) 925-7980",
   ].join("\n");
   const ownerText = [
     "A new submission was saved on the ASBS website.",

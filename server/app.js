@@ -356,7 +356,7 @@ async function routeApi(req, res, url, ctx) {
     await remember(store, config, "booking");
     result.email = { sent: mail.sent === true };
     if (mail.sent) {
-      result.instructions = "A confirmation email was sent to you. Keep the cancellation code. Use it on this page to cancel or choose a different open time. To reach a person, call (281) 954-5167.";
+      result.instructions = "A confirmation email was sent to you. Keep the cancellation code. Use it on this page to cancel or choose a different open time. To reach a person, call (281) 925-7980.";
     }
     sendJson(res, 201, result);
     return;
@@ -744,7 +744,7 @@ async function book(config, store, calendar, fields) {
           ? "The appointment was added to the connected Google Calendar. No email invitation was sent."
           : "Saved in the ASBS scheduling system. It is not on the owner's Google Calendar yet because that connection is not authorized.",
       },
-      instructions: "Keep the cancellation code. Use it on this page to cancel or choose a different open time. A confirmation email is sent to you when mailbox sending is connected. To reach a person, call (281) 954-5167.",
+      instructions: "Keep the cancellation code. Use it on this page to cancel or choose a different open time. A confirmation email is sent to you when mailbox sending is connected. To reach a person, call (281) 925-7980.",
     };
   });
 }
@@ -850,7 +850,7 @@ function customerView(booking) {
       connected: Boolean(booking.calendarEventId),
       eventCreated: Boolean(booking.calendarEventId),
     },
-    instructions: "To cancel or reschedule, use the confirmation code from this booking. Call (281) 954-5167 if you lose it. A confirmation email is sent when mailbox sending is connected.",
+    instructions: "To cancel or reschedule, use the confirmation code from this booking. Call (281) 925-7980 if you lose it. A confirmation email is sent when mailbox sending is connected.",
   };
 }
 
@@ -1029,7 +1029,7 @@ function intakeResponse(saved, mail, sheetResult, hubspotResult, ctx, softrResul
       : `Request received. Reference ${reference}. This does not hire ASBS or reserve a time.`;
   const extra = mail?.sent
     ? " A confirmation email was sent to you."
-    : " Call (281) 954-5167 if you need to reach ASBS another way.";
+    : " Call (281) 925-7980 if you need to reach ASBS another way.";
   return {
     leadId: reference,
     reference,

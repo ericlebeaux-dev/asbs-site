@@ -14,8 +14,8 @@
   window.ASBS_PUBLIC_CONFIG = {
     apiBase: apiBase,
     gaMeasurementId: "",
-    phoneDisplay: "(281) 954-5167",
-    phoneTel: "+12819545167",
+    phoneDisplay: "(281) 925-7980",
+    phoneTel: "+12819257980",
     email: "info@americanstandardbusinesssolutions.com",
     timezone: "America/Chicago",
     onProductionDomain: onProductionDomain

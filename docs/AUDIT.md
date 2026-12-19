@@ -19,7 +19,7 @@ Verified against the repository and the live site. Historical reports were not i
 
 ## Production site at audit
 
-Plain HTML, Tailwind from a CDN, and Lucide from a CDN. Quote requests post to FormSubmit for `americanstandardsolutions@gmail.com`. A public Stripe Payment Link pays an existing invoice. Phone (281) 954-5167 and `info@americanstandardbusinesssolutions.com` are on the page.
+Plain HTML, Tailwind from a CDN, and Lucide from a CDN. Quote requests post to FormSubmit for `americanstandardsolutions@gmail.com`. A public Stripe Payment Link pays an existing invoice. Phone (281) 925-7980 and `info@americanstandardbusinesssolutions.com` are on the page.
 
 Published facts used as the content baseline: Katy / Greater Houston facility services, nationwide supply shipping, Texas CMBL, Texas Veteran-Owned Business (Texas Veterans Commission verified), UEI MXEQNQLXY1G9, CAGE 20KS7, NAICS/NIGP list, and the existing leadership bio for Eric LeBeaux. Secondary pages used an older red/navy stylesheet and a broken `#pay` anchor.
 

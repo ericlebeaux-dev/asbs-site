@@ -1,6 +1,6 @@
 # Document upload deploy
 
-Free tiers only. This does not change GitHub Pages pages, ads, analytics, or the intake form. The phone number stays (281) 954-5167. No street address is added.
+Free tiers only. This does not change GitHub Pages pages, ads, analytics, or the intake form. The phone number stays (281) 925-7980. No street address is added.
 
 ## What goes live
 

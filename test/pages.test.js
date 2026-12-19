@@ -115,7 +115,7 @@ test("intake offers consulting topics without the withdrawn package menu", () =>
 
 test("consultation page asks visitors to contact ASBS instead of picking a slot", () => {
   const html = read("consult.html");
-  assert.match(html, /\(281\) 954-5167/);
+  assert.match(html, /\(281\) 925-7980/);
   assert.match(html, /info@americanstandardbusinesssolutions\.com/);
   assert.match(html, /href="contact\.html"/);
   assert.match(html, /href="intake\.html"/);
@@ -191,7 +191,7 @@ test("public pages and client scripts do not name Katy", () => {
   assert.match(read("services.html"), /Serving Greater Houston, Greater San Antonio, Greater Austin, and Greater DFW, including communities within about 50 miles of each\./);
   assert.match(read("index.html"), /Serving Greater Houston, San Antonio, Austin & DFW and surrounding areas/);
   assert.match(read("assets/js/forms.js"), /such as Dallas, TX/);
-  assert.match(read("contact.html"), /\(281\) 954-5167/);
+  assert.match(read("contact.html"), /\(281\) 925-7980/);
 });
 
 test("sitemap lists the public pages and skips the dashboard", () => {
@@ -228,9 +228,9 @@ test("November 10 quick fixes stay within the approved scope", () => {
     const header = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
     assert.equal(header.includes("Approach"), false, file);
     assert.match(header, /href="intake\.html"[^>]*>Request a free consultation/, file);
-    assert.match(header, /class="header-call" href="tel:\+12819545167"/, file);
+    assert.match(header, /class="header-call" href="tel:\+12819257980"/, file);
     assert.match(html, /Monday–Friday, 9:00 a\.m\.–5:00 p\.m\. Central Time/, file);
-    assert.match(html, /\(281\) 954-5167/, file);
+    assert.match(html, /\(281\) 925-7980/, file);
     assert.match(html, /property="og:title"/, file);
     assert.match(html, /property="og:url"/, file);
     assert.match(html, /property="og:image"/, file);
