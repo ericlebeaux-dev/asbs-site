@@ -1484,7 +1484,17 @@ function serveStatic(req, res, url, rootDir) {
     sendJson(res, 404, { message: "That address was not found." });
     return;
   }
-  if (!fs.existsSync(full) || !fs.statSync(full).isFile()) {
+  let file = full;
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
+    const htmlFallback = `${full}.html`;
+    const indexFallback = path.join(full, "index.html");
+    if (!path.extname(pathname) && htmlFallback.startsWith(root) && fs.existsSync(htmlFallback) && fs.statSync(htmlFallback).isFile()) {
+      file = htmlFallback;
+    } else if (!path.extname(pathname) && indexFallback.startsWith(root) && fs.existsSync(indexFallback) && fs.statSync(indexFallback).isFile()) {
+      file = indexFallback;
+    }
+  }
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
     const wantsPage = pathname === "/" || !path.extname(pathname) || pathname.endsWith(".html");
     const missing = path.join(root, "404.html");
     if (wantsPage && fs.existsSync(missing)) {
@@ -1499,13 +1509,13 @@ function serveStatic(req, res, url, rootDir) {
     sendJson(res, 404, { message: "That address was not found." });
     return;
   }
-  const type = MIME[path.extname(full).toLowerCase()] || "application/octet-stream";
+  const type = MIME[path.extname(file).toLowerCase()] || "application/octet-stream";
   res.writeHead(200, { "Content-Type": type });
   if (req.method === "HEAD") {
     res.end();
     return;
   }
-  fs.createReadStream(full).pipe(res);
+  fs.createReadStream(file).pipe(res);
 }
 
 function numberOr(value, fallback) {
