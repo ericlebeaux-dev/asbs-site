@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const dataUrl = new URL("../assets/codes/naics-2022.json", import.meta.url);
-const DASH = " \u2014 ";
+const DASH = " - ";
 const MAX_ENTRIES = 20;
 const MAX_FIELD = 4000;
 const MAX_NOTE = 80;

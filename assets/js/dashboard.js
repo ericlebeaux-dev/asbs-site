@@ -76,7 +76,7 @@
         var codeLine = codeBits.length ? '<div class="text-xs text-slate-500">' + escapeHtml(codeBits.join(" · ")) + '</div>' : "";
         return '<tr class="border-t border-slate-100"><td class="p-3">' + escapeHtml(lead.organization || lead.name) + '<div class="text-xs text-slate-500">' + escapeHtml(lead.email) + '</div>' + codeLine + '</td><td class="p-3">' + escapeHtml(lead.role) + '</td><td class="p-3"><select data-lead="' + lead.id + '" class="border rounded p-1">' + ["new_lead","qualified","consultation_scheduled","consultation_completed","proposal_sent","won","lost","active_client","completed","follow_up"].map(function (stage) {
           return '<option' + (stage === lead.stage ? " selected" : "") + '>' + stage + '</option>';
-        }).join("") + '</select></td><td class="p-3">' + escapeHtml(lead.serviceInterest || "") + '</td><td class="p-3">' + escapeHtml(lead.followUpAt || "—") + '</td></tr>';
+        }).join("") + '</select></td><td class="p-3">' + escapeHtml(lead.serviceInterest || "") + '</td><td class="p-3">' + escapeHtml(lead.followUpAt || "-") + '</td></tr>';
       }).join("") + '</tbody></table></div></section>'
     ].join("");
     host.querySelectorAll("[data-range]").forEach(function (button) {

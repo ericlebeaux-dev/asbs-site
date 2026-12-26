@@ -63,8 +63,8 @@ test("intake fields map to the public HubSpot form without a token or tracking c
   assert.equal(fields.email, "asbs-hubspot-test-20261110@example.com");
   assert.equal(fields.phone, "000-000-0000");
   assert.equal(fields.company, "TEST - delete me");
-  assert.match(fields.naics, /^541611 — /);
-  assert.equal(fields.nigp, "918-00 — (test)");
+  assert.match(fields.naics, /^541611 - /);
+  assert.equal(fields.nigp, "918-00 - (test)");
   assert.equal(fields.code_description, "Test record for HubSpot sync");
   assert.equal(fields.message.startsWith("TEST SUBMISSION - delete\n"), true);
   assert.match(fields.message, /Service area: Greater Houston/);

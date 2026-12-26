@@ -143,7 +143,7 @@ test("public pages keep the consultation free and hide internal handoff copy", (
   const site = ["index.html", "about.html", "contact.html", "services.html", "refund.html", "terms.html", "privacy.html"].map((file) => fs.readFileSync(file, "utf8")).join("\n");
   assert.equal(/minority-owned|minority-led/i.test(site), false);
   assert.equal(/opened chemical|product and facility|merchandise/i.test(site), false);
-  assert.match(site, /Monday–Friday, 9:00 a\.m\.–5:00 p\.m\. Central Time/);
+  assert.match(site, /Monday to Friday, 9:00 a\.m\. to 5:00 p\.m\. Central Time/);
   assert.equal(site.includes("8:00 a.m."), false);
   const home = fs.readFileSync("index.html", "utf8");
   assert.equal((home.match(/You submit in your own name/g) || []).length, 1);

@@ -504,8 +504,8 @@ test("intake stores NAICS and NIGP on the lead and does not send mail", async ()
     assert.equal(saved.status, 201);
     assert.equal(saved.data.email.sent, false);
     assert.equal(notices.length, 1);
-    assert.match(notices[0].summaryLines.join("\n"), /NAICS: 541511 — Custom Computer Programming Services; 541512 — Computer Systems Design Services/);
-    assert.match(notices[0].summaryLines.join("\n"), /NIGP: 910-39 — visitor note; 905/);
+    assert.match(notices[0].summaryLines.join("\n"), /NAICS: 541511 - Custom Computer Programming Services; 541512 - Computer Systems Design Services/);
+    assert.match(notices[0].summaryLines.join("\n"), /NIGP: 910-39 - visitor note; 905/);
 
     const rejected = await api(ctx.base, "POST", "/api/intake", {
       ...intake,
@@ -519,8 +519,11 @@ test("intake stores NAICS and NIGP on the lead and does not send mail", async ()
     const dash = await api(ctx.base, "GET", "/api/dashboard", null, { cookie });
     const lead = dash.data.leads.find((item) => item.email === "codes.customer@example.com");
     assert.ok(lead);
-    assert.equal(lead.intake.naics, naics);
-    assert.equal(lead.intake.nigp, nigp);
+    assert.equal(lead.intake.naics, [
+      "541511 - Custom Computer Programming Services",
+      "541512 - Computer Systems Design Services",
+    ].join("\n"));
+    assert.equal(lead.intake.nigp, ["910-39 - visitor note", "905"].join("\n"));
     assert.equal(dash.data.leads.some((item) => item.email === "bad.code@example.com"), false);
   } finally {
     await ctx.stop();
@@ -582,7 +585,7 @@ test("step 1 alone is a valid intake and a full intake keeps the work descriptio
     assert.equal(first.intake.notes, "Opening a second location.");
     assert.equal(first.intake.leadSource, "");
     assert.equal(second.intake.code_description, "We write custom software for small offices.");
-    assert.match(second.intake.naics, /541511 — Custom Computer Programming Services/);
+    assert.match(second.intake.naics, /541511 - Custom Computer Programming Services/);
     assert.equal(second.intake.nigp, "123-45");
     assert.equal(second.intake.uei, "Z12345678901");
     assert.equal(dash.data.leads.some((item) => item.email === "conflict.codes@example.com"), false);
