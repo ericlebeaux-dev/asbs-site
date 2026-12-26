@@ -5,7 +5,7 @@ import test from "node:test";
 import { naicsCatalog, normalizeNaics, normalizeNigp } from "../server/codes.js";
 
 const root = path.resolve(".");
-const dash = " \u2014 ";
+const dash = " - ";
 
 test("the shipped NAICS file is the 2022 Census six-digit set", () => {
   const data = naicsCatalog();

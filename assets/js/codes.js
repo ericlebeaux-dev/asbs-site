@@ -1,6 +1,6 @@
 (function () {
   var NAICS_URL = "assets/codes/naics-2022.json";
-  var DASH = " \u2014 ";
+  var DASH = " - ";
   var MAX_ENTRIES = 20;
   var naicsPromise = null;
 
@@ -129,7 +129,7 @@
         group.className = "code-sector";
         var summary = document.createElement("summary");
         var rows = bySector[sector[0]] || [];
-        summary.textContent = sector[0] + " \u2014 " + sector[1] + " (" + rows.length + ")";
+        summary.textContent = sector[0] + " - " + sector[1] + " (" + rows.length + ")";
         group.appendChild(summary);
         rows.forEach(function (entry) {
           var row = document.createElement("div");
