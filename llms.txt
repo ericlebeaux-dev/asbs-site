@@ -9,7 +9,6 @@ This file is a plain fact sheet for language models and other automated readers.
 - Legal name: American Standard Business Solutions, LLC
 - Short name: ASBS
 - Website: https://www.americanstandardbusinesssolutions.com
-- Founder: Eric LeBeaux founded ASBS and leads it. He is a former Army Major.
 - Ownership and place: Veteran-owned. Texas-based.
 - Veteran status: The Texas Veterans Commission has verified the owner's veteran status.
 - Leadership: ASBS is veteran-led. The home page says leadership brings nearly 23 years of Army service as a former Army Major.
@@ -96,7 +95,7 @@ The codes reference page lets a visitor browse the official 2022 NAICS list and 
 ## Key pages
 
 - [Home](https://www.americanstandardbusinesssolutions.com/): consulting overview, free consultation, published registration facts
-- [About](https://www.americanstandardbusinesssolutions.com/about.html): veteran-owned, Texas-based firm and founder background
+- [About](https://www.americanstandardbusinesssolutions.com/about.html): veteran-owned, Texas-based firm and leadership background
 - [Services](https://www.americanstandardbusinesssolutions.com/services.html): growth, readiness, government opportunities, commercial opportunities
 - [Contracting readiness](https://www.americanstandardbusinesssolutions.com/contracting-readiness.html): seven readiness checks
 - [Pursue or pass](https://www.americanstandardbusinesssolutions.com/bid-no-bid.html): written pursue-or-pass note on one notice

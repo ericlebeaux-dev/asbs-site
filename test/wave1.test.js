@@ -152,7 +152,7 @@ test("public pages keep the consultation free and hide internal handoff copy", (
   assert.match(home, /CAGE<\/span><strong>20KS7/);
   assert.match(home, /561210/);
   assert.match(home, /Who you'll speak with/);
-  assert.match(home, /Eric LeBeaux/);
+  assert.doesNotMatch(home, /\bEric\b|LeBeaux/);
   assert.match(home, /What happens after you book or sign/);
   assert.equal(home.includes("Owner approval needed"), false);
   assert.equal(home.includes("Permissioned case example"), false);

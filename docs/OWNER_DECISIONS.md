@@ -19,7 +19,7 @@ The exact Render values, including which secrets still have to be typed in, are 
 - A permissioned case example. The markup slot is in the home page source with `data-proof-slot="case-example"` and `hidden`, so visitors do not see it.
 - Any service beyond the four already published: growth and expansion, business readiness, government opportunities, and commercial opportunities.
 - Whether the 30/60/90 roadmap is included with the free consultation or only after a written agreement.
-- Softr Database push. The code is off until Eric supplies `SOFTR_API_KEY`, `SOFTR_DATABASE_ID`, `SOFTR_CLIENTS_TABLE_ID`, and `SOFTR_INTAKE_TABLE_ID`. It creates rows only. It does not create app users or send invites. See `docs/SOFTR_PUSH.md`.
+- Softr Database push. The code is off until the owner supplies `SOFTR_API_KEY`, `SOFTR_DATABASE_ID`, `SOFTR_CLIENTS_TABLE_ID`, and `SOFTR_INTAKE_TABLE_ID`. It creates rows only. It does not create app users or send invites. See `docs/SOFTR_PUSH.md`.
 
 ## Photography
 
