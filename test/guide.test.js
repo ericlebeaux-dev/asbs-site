@@ -54,10 +54,12 @@ test("calendar event titles use a plain hyphen", () => {
   assert.equal(calendar.includes("ASBS free consultation \u2014"), false);
 });
 
-test("intake hours paragraph stays as published", () => {
+test("intake hours use plain ASCII wording", () => {
   const intake = read("intake.html");
   assert.match(
     intake,
-    /Office hours are Monday\u2013Friday, 9:00 a\.m\.\u20135:00 p\.m\. Central\./
+    /Office hours are Monday to Friday, 9:00 a\.m\. to 5:00 p\.m\. Central\./
   );
+  assert.equal(intake.includes("\u2013"), false);
+  assert.equal(intake.includes("\u2014"), false);
 });
