@@ -2,7 +2,7 @@
 
 A new website intake can add one row to the Softr table `Clients` and one row to `Intake_Submissions`. The push runs after the local save, the owner email, the Google Sheet row, and the HubSpot post. If Softr fails, the visitor still sees "Request received." A retried submission id does not create a second pair of rows.
 
-This code does not create Softr app users and does not send invitations. Eric sends those from Softr himself.
+This code does not create Softr app users and does not send invitations. The owner sends those from Softr.
 
 ## Endpoints
 
@@ -17,7 +17,7 @@ Create-record keys are field IDs. A field name in that body fails with `Unknown 
 
 ## Turn it on
 
-Leave these empty in git. Set them on Render when Eric is ready. `SOFTR_PUSH_ENABLED` must be `1` and the other four must be non-empty, or nothing is sent.
+Leave these empty in git. Set them on Render when the owner is ready. `SOFTR_PUSH_ENABLED` must be `1` and the other four must be non-empty, or nothing is sent.
 
 | Variable | Where to find it |
 |---|---|
@@ -32,7 +32,7 @@ The server reads `GET /api/v1/databases/{databaseId}/tables` and writes by field
 
 An empty value is not sent. If a table would have no fields, that create call is skipped. Dropped field names are logged with the lead id. The log does not include the email, phone, name, or note text.
 
-`Eric_invited` and `Invite_date` are never written. Eric sends invitations from Softr.
+The invited checkbox and `Invite_date` are never written. The owner sends invitations from Softr.
 
 | Clients column | Value |
 |---|---|

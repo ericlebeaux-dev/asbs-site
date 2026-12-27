@@ -27,7 +27,7 @@ test("llms.txt and ai-info publish only the approved contact facts", () => {
   for (const [file, text] of [["llms.txt", llms], ["ai-info.html", page]]) {
     forbidden(text, file);
     assert.match(text, /American Standard Business Solutions/);
-    assert.match(text, /Eric LeBeaux/);
+    assert.doesNotMatch(text, /\bEric\b|LeBeaux/);
     assert.match(text, /former Army Major/);
     assert.match(text, /[Vv]eteran-owned/);
     assert.match(text, /Texas-based/);
