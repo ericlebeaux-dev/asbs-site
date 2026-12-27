@@ -163,7 +163,7 @@ function eventBody(booking) {
     "Created by the ASBS staging scheduling system. Customer email invitations are not sent.",
   ].filter(Boolean);
   const event = {
-    summary: `ASBS free consultation — ${booking.name}`,
+    summary: `ASBS free consultation - ${booking.name}`,
     description: lines.join("\n"),
     start: { dateTime: booking.start, timeZone: TIME_ZONE },
     end: { dateTime: booking.end, timeZone: TIME_ZONE },
