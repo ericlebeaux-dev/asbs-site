@@ -242,7 +242,8 @@
     track("page_view");
     scheduleHubSpot();
     var measurementId = cfg.gaMeasurementId || "";
-    if (/^G-[A-Z0-9]+$/.test(measurementId)) {
+    var alreadyTagged = Boolean(document.querySelector('script[src*="googletagmanager.com/gtag/js"]'));
+    if (!alreadyTagged && /^G-[A-Z0-9]+$/.test(measurementId)) {
       var script = document.createElement("script");
       script.async = true;
       script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(measurementId);

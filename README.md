@@ -23,7 +23,7 @@ Owner alerts go to `info@americanstandardbusinesssolutions.com` once `GOOGLE_GMA
 - Consulting package checkout. The five package prices are approved. Online checkout stays off. Paid work starts only after a written agreement.
 - On-site consultation booking. `consult.html` does not load open times or call the Render booking API. Visitors use the phone number, email address, or contact form.
 - Google Calendar invitations. Unused booking code, when credentials exist, still creates events with `sendUpdates=none` and without attendees. The site's own confirmation email is a separate Gmail send and stays off until `GOOGLE_GMAIL_REFRESH_TOKEN` is set.
-- Google Analytics, until `ASBS_GA_MEASUREMENT_ID` is a real `G-` id in `assets/js/config.js`.
+- Google Analytics 4 is installed on the public pages with measurement ID `G-7GLXPEMQGJ`.
 - Writing to Google Calendar, until the owner sets the OAuth variables in `.env.example` on the server.
 
 See `docs/STAGING.md`, `docs/GOOGLE_CALENDAR_SETUP.md`, `docs/DEPLOYMENT.md`, and `docs/OWNER_APPROVAL_CHECKLIST.md`.
