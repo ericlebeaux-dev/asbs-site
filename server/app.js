@@ -56,7 +56,7 @@ export function loadConfig(options = {}) {
   };
 }
 
-export function createApp(options = {}) {
+export function createRuntime(options = {}) {
   const config = loadConfig(options);
   const store = options.store || createStore(config.dataDir);
   const calendar = options.calendar || calendarFromEnv(config.env);
@@ -69,31 +69,37 @@ export function createApp(options = {}) {
   };
   const turnstileFetch = options.turnstileFetch || globalThis.fetch;
   const softr = options.softr || softrFromEnv(config.env, options.softrFetch || globalThis.fetch, { log: options.softrLog });
-  const limits = new Map();
+  return {
+    config,
+    store,
+    calendar,
+    mailer,
+    sheets,
+    limits: options.limits || new Map(),
+    hubspot,
+    softr,
+    turnstileFetch,
+    docsStore: options.docsStore,
+    documensoFetch: options.documensoFetch,
+    pagesMode: options.pagesMode === true,
+    privatePages: options.privatePages || null,
+  };
+}
+
+export function createApp(options = {}) {
+  const runtime = createRuntime(options);
   const server = http.createServer((req, res) => {
-    handle(req, res, {
-      config,
-      store,
-      calendar,
-      mailer,
-      sheets,
-      limits,
-      hubspot,
-      softr,
-      turnstileFetch,
-      docsStore: options.docsStore,
-      documensoFetch: options.documensoFetch,
-    }).catch((error) => {
+    handleHttp(req, res, runtime).catch((error) => {
       sendJson(res, error.status || 500, {
         message: error.status ? error.message : "Something went wrong. Nothing was saved.",
         fields: error.fields || undefined,
       });
     });
   });
-  return { server, config, store, calendar };
+  return { server, config: runtime.config, store: runtime.store, calendar: runtime.calendar };
 }
 
-async function handle(req, res, ctx) {
+export async function handleHttp(req, res, ctx) {
   const url = new URL(req.url || "/", "http://127.0.0.1");
   setSecurityHeaders(res);
   const corsOrigin = applyCors(req, res);
@@ -107,7 +113,7 @@ async function handle(req, res, ctx) {
     return;
   }
   if (req.method === "GET" && (url.pathname === "/dashboard.html" || url.pathname === "/command.html")) {
-    servePrivatePage(req, res, url.pathname, ctx.config.rootDir);
+    servePrivatePage(req, res, url.pathname, ctx);
     return;
   }
   if (req.method === "GET" && url.pathname === "/poc/onboarding") {
@@ -116,6 +122,10 @@ async function handle(req, res, ctx) {
   }
   if (url.pathname.startsWith("/api/")) {
     await routeApi(req, res, url, ctx);
+    return;
+  }
+  if (ctx.pagesMode) {
+    sendJson(res, 404, { message: "That address was not found." });
     return;
   }
   serveStatic(req, res, url, ctx.config.rootDir);
@@ -493,7 +503,7 @@ async function routeApi(req, res, url, ctx) {
   }
   const download = url.pathname.match(/^\/api\/documents\/([0-9a-f-]{36})$/);
   if (req.method === "GET" && download) {
-    const found = store.getDocument(download[1]);
+    const found = await store.getDocument(download[1]);
     if (!found) {
       sendJson(res, 404, { message: "That document was not found." });
       return;
@@ -532,8 +542,9 @@ function health(config, calendar, mailer, sheets) {
     dashboard: { configured: Boolean(config.dashboardPassword) },
     mail: {
       configured: mailer?.configured === true,
-      transport: "gmail_api",
+      transport: mailer?.transport || "gmail_api",
       customerConfirmations: mailer?.customerConfirmations === true,
+      mock: mailer?.mock === true,
     },
     sheets: { configured: sheets?.configured === true },
     leads: leadDelivery(config, mailer, sheets),
@@ -1446,13 +1457,18 @@ const MIME = {
   ".webmanifest": "application/manifest+json",
 };
 
-function servePrivatePage(req, res, pathname, rootDir) {
-  const file = path.join(rootDir, "_private", path.basename(pathname));
-  if (!file.startsWith(path.join(rootDir, "_private")) || !fs.existsSync(file)) {
-    sendJson(res, 404, { message: "That address was not found." });
-    return;
+function servePrivatePage(req, res, pathname, ctx) {
+  const name = path.basename(pathname);
+  let body = ctx.privatePages?.[name];
+  if (!body) {
+    const rootDir = ctx.config.rootDir;
+    const file = path.join(rootDir, "_private", name);
+    if (!file.startsWith(path.join(rootDir, "_private")) || !fs.existsSync(file)) {
+      sendJson(res, 404, { message: "That address was not found." });
+      return;
+    }
+    body = fs.readFileSync(file);
   }
-  const body = fs.readFileSync(file);
   res.writeHead(200, {
     "Content-Type": "text/html; charset=utf-8",
     "Cache-Control": "no-store",

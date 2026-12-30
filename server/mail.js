@@ -66,6 +66,8 @@ export function mailerFromEnv(env = process.env, fetchImpl = globalThis.fetch) {
   return {
     configured,
     customerConfirmations,
+    transport: "gmail_api",
+    mock: false,
     from: MAILBOX,
     owner,
     reason: configured ? null : "Gmail send is not configured.",
