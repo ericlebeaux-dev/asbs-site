@@ -3,6 +3,7 @@ import { createKvStore } from "../../server/kv-store.js";
 import { pagesMailerFromEnv } from "../../server/pages-mail.js";
 import { createNodeResponse, stringEnv, toNodeRequest } from "../../server/fetch-adapter.js";
 import { PRIVATE_PAGES } from "./private-html.js";
+import { handlePilotRequest } from "../../server/pilot.js";
 
 const stores = new WeakMap();
 const limits = new Map();
@@ -17,6 +18,8 @@ function storeFor(env) {
 
 export async function onPagesRequest(context) {
   const env = stringEnv(context.env);
+  const pilot = await handlePilotRequest(context.request, env, context.env.ASBS_STORE);
+  if (pilot) return pilot;
   const store = storeFor(context.env);
   if (typeof store.ready === "function") await store.ready();
   const runtime = createRuntime({

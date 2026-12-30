@@ -5,3 +5,5 @@ ASBS_NOTIFY_EMAIL=info@americanstandardbusinesssolutions.com
 ASBS_MAIL_MOCK=1
 ASBS_DASHBOARD_PASSWORD=choose-a-long-password
 ASBS_SESSION_SECRET=choose-another-long-secret
+UNSUB_SECRET=choose-an-unsubscribe-secret
+ADMIN_TOKEN=choose-an-admin-token

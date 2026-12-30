@@ -8,6 +8,7 @@ const KIND_LABEL = {
   contact: "message",
   quote: "quote request",
   vendor: "vendor registration",
+  bidreview: "bid review",
   reschedule: "updated consultation time",
   cancel: "consultation cancellation",
 };

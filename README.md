@@ -66,6 +66,19 @@ Required for a working preview:
 - `ASBS_SESSION_SECRET`
 - `ASBS_COOKIE_SECURE`
 
+Email pilot pages, not linked from the main nav:
+
+- `/bid-review/` free bid review form, stored under `bidreview:` in KV
+- `/unsubscribe/` one-click unsubscribe, stored under `unsub:<email>`
+- `GET /api/unsubscribes` CSV export, send `Authorization: Bearer` with `ADMIN_TOKEN`
+- `node scripts/unsub-link.js <email>` prints the signed footer URL
+
+Pilot env vars:
+
+- `UNSUB_SECRET` signs unsubscribe links. If it is unset, `/unsubscribe/` asks the visitor to type the email and confirm.
+- `ADMIN_TOKEN` protects the CSV export.
+- `UNSUB_BASE_URL` optional base for `scripts/unsub-link.js`. Default `https://asbs-site.pages.dev`.
+
 Mail, pick one path:
 
 - Gmail API (preferred, same as Render): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_GMAIL_REFRESH_TOKEN`

@@ -3,6 +3,8 @@ Allow: /
 Disallow: /dashboard.html
 Disallow: /command.html
 Disallow: /consult-preview.html
+Disallow: /bid-review/
+Disallow: /unsubscribe/
 Disallow: /api/
 
 Sitemap: https://www.americanstandardbusinesssolutions.com/sitemap.xml

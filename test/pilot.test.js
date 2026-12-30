@@ -1,0 +1,152 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { handlePilotRequest } from "../server/pilot.js";
+import { memoryPilotKv } from "../server/pilot-kv.js";
+import { signedUnsubUrl, unsubToken } from "../server/unsubscribe.js";
+
+const root = path.resolve(".");
+
+function read(file) {
+  return fs.readFileSync(path.join(root, file), "utf8");
+}
+
+async function call(kv, env, pathname, { method = "POST", body, headers = {} } = {}) {
+  const request = new Request("https://asbs-site.pages.dev" + pathname, {
+    method,
+    headers: { "Content-Type": "application/json", ...headers },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const response = await handlePilotRequest(request, env, kv);
+  const text = await response.text();
+  let data = text;
+  try { data = JSON.parse(text); } catch { /* CSV stays text. */ }
+  return { status: response.status, data, headers: response.headers, text };
+}
+
+function bidPayload(overrides = {}) {
+  return {
+    name: "Test Customer",
+    company: "Example Consulting Co",
+    email: "pilot.review@example.com",
+    phone: "",
+    solicitation: "FA3300-00-R-0001",
+    agency: "Example Agency",
+    reviewRequest: "Please review the past bid package.",
+    consent: true,
+    company_url: "",
+    src: "email-pilot",
+    utmSource: "newsletter",
+    utmMedium: "email",
+    utmCampaign: "bid-review",
+    ...overrides,
+  };
+}
+
+test("bid review and unsubscribe pages stay noindex and off the public lists", () => {
+  for (const file of ["bid-review/index.html", "unsubscribe/index.html"]) {
+    const html = read(file);
+    assert.match(html, /noindex, nofollow/);
+    assert.equal(/katy/i.test(html), false, file);
+    assert.equal(html.includes("\u2014"), false, file);
+    assert.equal(html.includes("\u2013"), false, file);
+    assert.equal(/artificial intelligence|\bAI\b/.test(html), false, file);
+    assert.equal(/Eric LeBeaux/.test(html), false, file);
+    assert.equal(html.includes("streetAddress"), false, file);
+  }
+  const review = read("bid-review/index.html");
+  assert.match(review, /past bid or an upcoming bid/);
+  assert.match(review, /short written note/);
+  assert.match(review, /does not promise an award, a contract, a certification, funding, or a reply time/);
+  assert.equal(review.includes("SAM registration"), false);
+  assert.equal(read("index.html").includes("bid-review"), false);
+  assert.equal(read("index.html").includes("unsubscribe/"), false);
+  assert.equal(read("sitemap.xml").includes("bid-review"), false);
+  assert.equal(read("sitemap.xml").includes("unsubscribe"), false);
+  assert.match(read("robots.txt"), /Disallow: \/bid-review\//);
+  assert.match(read("robots.txt"), /Disallow: \/unsubscribe\//);
+});
+
+test("bid review stores a KV record and still succeeds when mail is off", async () => {
+  const kv = memoryPilotKv();
+  const saved = await call(kv, { ASBS_NOTIFY_EMAIL: "info@americanstandardbusinesssolutions.com" }, "/api/bid-review", {
+    body: bidPayload(),
+  });
+  assert.equal(saved.status, 201);
+  assert.equal(saved.data.ok, true);
+  const raw = await kv.get(`bidreview:${saved.data.id}`);
+  const record = JSON.parse(raw);
+  assert.equal(record.email, "pilot.review@example.com");
+  assert.equal(record.src, "email-pilot");
+  assert.equal(record.utmSource, "newsletter");
+  assert.equal(record.utmCampaign, "bid-review");
+});
+
+test("bid review honeypot looks successful and does not store", async () => {
+  const kv = memoryPilotKv();
+  const spam = await call(kv, {}, "/api/bid-review", {
+    body: bidPayload({ company_url: "https://spam.example", email: "spam.review@example.com" }),
+  });
+  assert.equal(spam.status, 201);
+  const listed = await kv.list({ prefix: "bidreview:" });
+  assert.equal(listed.keys.length, 0);
+});
+
+test("unsubscribe accepts a signed token and the CSV export needs ADMIN_TOKEN", async () => {
+  const kv = memoryPilotKv();
+  const secret = "pilot-unsub-secret";
+  const email = "Pilot.User@Example.com";
+  const token = unsubToken(email, secret);
+  const saved = await call(kv, { UNSUB_SECRET: secret }, `/api/unsubscribe?e=${encodeURIComponent(email)}&t=${token}`, {
+    body: { email, token },
+  });
+  assert.equal(saved.status, 200);
+  const stored = JSON.parse(await kv.get("unsub:pilot.user@example.com"));
+  assert.equal(stored.email, "pilot.user@example.com");
+  assert.equal(typeof stored.unsubscribedAt, "string");
+
+  const denied = await call(kv, { ADMIN_TOKEN: "admin-secret" }, "/api/unsubscribes", { method: "GET" });
+  assert.equal(denied.status, 401);
+  const exported = await call(kv, { ADMIN_TOKEN: "admin-secret" }, "/api/unsubscribes", {
+    method: "GET",
+    headers: { Authorization: "Bearer admin-secret" },
+  });
+  assert.equal(exported.status, 200);
+  assert.match(exported.headers.get("content-type"), /text\/csv/);
+  assert.match(exported.text, /pilot.user@example.com/);
+});
+
+test("unsubscribe form fallback works when UNSUB_SECRET is unset", async () => {
+  const kv = memoryPilotKv();
+  const saved = await call(kv, {}, "/api/unsubscribe", {
+    body: { email: "fallback@example.com", confirm: true },
+  });
+  assert.equal(saved.status, 200);
+  assert.equal(JSON.parse(await kv.get("unsub:fallback@example.com")).email, "fallback@example.com");
+});
+
+test("RFC 8058 one-click POST unsubscribes with the signed query params", async () => {
+  const kv = memoryPilotKv();
+  const secret = "pilot-unsub-secret";
+  const email = "oneclick@example.com";
+  const token = unsubToken(email, secret);
+  const request = new Request(`https://asbs-site.pages.dev/api/unsubscribe?e=${encodeURIComponent(email)}&t=${token}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: "List-Unsubscribe=One-Click",
+  });
+  const response = await handlePilotRequest(request, { UNSUB_SECRET: secret }, kv);
+  assert.equal(response.status, 200);
+  assert.equal(JSON.parse(await kv.get("unsub:oneclick@example.com")).email, "oneclick@example.com");
+});
+
+test("unsub-link script prints a signed preview URL", () => {
+  const result = spawnSync(process.execPath, ["scripts/unsub-link.js", "footer@example.com"], {
+    encoding: "utf8",
+    env: { ...process.env, UNSUB_SECRET: "pilot-unsub-secret", UNSUB_BASE_URL: "https://asbs-site.pages.dev" },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.trim(), signedUnsubUrl("footer@example.com", "pilot-unsub-secret", "https://asbs-site.pages.dev"));
+});
