@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server/index.js",
     "test": "node --test test/*.test.js",
+    "build": "node scripts/build-pages.mjs",
     "build:pages": "node scripts/build-pages.mjs",
     "pages:dev": "npm run build:pages && wrangler pages dev dist --kv ASBS_STORE"
   },

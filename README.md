@@ -32,7 +32,7 @@ See `docs/STAGING.md`, `docs/GOOGLE_CALENDAR_SETUP.md`, `docs/DEPLOYMENT.md`, `d
 
 This branch can be hosted on the Cloudflare Pages free tier. Static files are copied to `dist/`. API routes run as Pages Functions in `functions/`. Do not merge this branch, change DNS, or deploy until the owner approves it. Render settings stay unchanged.
 
-Build command: `npm run build:pages`
+Build command: `npm run build:pages` or `npm run build`
 
 Output directory: `dist`
 
@@ -52,7 +52,7 @@ npm run pages:dev
 | --- | --- | --- |
 | `ASBS_STORE` | KV namespace | Lead, booking, event, and vendor upload records. Pages Functions have no durable disk. |
 
-Create the namespace in the Cloudflare dashboard, then put the namespace ids in `wrangler.toml` in place of the placeholder values.
+Create the namespace in the Cloudflare dashboard and bind it as `ASBS_STORE`. Do not commit namespace ids or placeholder ids in `wrangler.toml`. Pages rejects invalid ids.
 
 ### Environment variable names
 

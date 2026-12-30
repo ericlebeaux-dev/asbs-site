@@ -8,16 +8,15 @@ Pages Functions cannot open SMTP sockets. They can call HTTPS APIs. Keep Gmail A
 
 ## What Eric configures in Cloudflare
 
-1. Sign in to the existing Cloudflare account that should own the Pages project. Do not create a paid plan for this preview.
+1. Sign in to the existing Cloudflare account. A Pages project named `asbs-site` may already be connected to this GitHub repository. Do not create a paid plan for this preview.
 2. Create a KV namespace, for example `asbs-store`. Create a second namespace for previews if you want preview data kept apart.
-3. Paste the namespace ids into `wrangler.toml` as `id` and `preview_id` for binding `ASBS_STORE`.
-4. Create a Pages project from this GitHub repository and the `cloudflare-pages` branch only after the owner asks for a preview. Production branch can stay unused until a later decision.
+3. Bind that namespace to the Pages project as `ASBS_STORE` for Production and Preview. Do not put placeholder ids in `wrangler.toml`.
+4. If a preview is approved, use this GitHub repository and the `cloudflare-pages` branch. Production branch can stay unused until a later decision.
 5. Set the build command to `npm run build:pages`.
 6. Set the output directory to `dist`.
 7. Confirm the Functions directory is `functions`.
-8. Bind KV namespace `ASBS_STORE` to the Pages project for Production and Preview.
-9. Add the environment variables listed in the README. Put secrets in the dashboard, not in git.
-10. After the first preview deploy, open `/api/health` on the `pages.dev` host. `ok` should be true.
+8. Add the environment variables listed in the README. Put secrets in the dashboard, not in git.
+9. After the first preview deploy, open `/api/health` on the `pages.dev` host. `ok` should be true.
 
 Do not attach `www.americanstandardbusinesssolutions.com` until the owner approves DNS and the `config.js` change.
 
