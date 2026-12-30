@@ -1,8 +1,5 @@
-import fs from "node:fs";
-import { fileURLToPath } from "node:url";
-import naicsData from "../assets/codes/naics-2022.json" with { type: "json" };
+import naicsData from "./naics-data.js";
 
-const dataUrl = new URL("../assets/codes/naics-2022.json", import.meta.url);
 const DASH = " - ";
 const MAX_ENTRIES = 20;
 const MAX_FIELD = 4000;
@@ -19,9 +16,7 @@ function fail(message, label) {
 
 export function naicsCatalog() {
   if (!catalog) {
-    const data = naicsData?.codes
-      ? naicsData
-      : JSON.parse(fs.readFileSync(fileURLToPath(dataUrl), "utf8"));
+    const data = naicsData;
     const byCode = new Map(data.codes.map(([code, title, sector]) => [code, { code, title, sector }]));
     catalog = { ...data, byCode };
   }

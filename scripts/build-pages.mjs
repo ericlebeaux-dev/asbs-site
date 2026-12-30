@@ -40,6 +40,9 @@ fs.writeFileSync(path.join(dist, "_headers"), `/*
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 `);
 
+const naics = JSON.parse(fs.readFileSync(path.join(root, "assets", "codes", "naics-2022.json"), "utf8"));
+fs.writeFileSync(path.join(root, "server", "naics-data.js"), `export default ${JSON.stringify(naics)};\n`);
+
 const privateDir = path.join(root, "functions", "_lib");
 fs.mkdirSync(privateDir, { recursive: true });
 const dashboard = fs.readFileSync(path.join(root, "_private", "dashboard.html"), "utf8");
