@@ -85,6 +85,13 @@ test("intake fields map to the public HubSpot form without a token or tracking c
   assert.equal(hubspotConfigFromEnv({}).portalId, HUBSPOT_PORTAL_ID);
   assert.equal(hubspotConfigFromEnv({}).formGuid, HUBSPOT_FORM_GUID);
   assert.equal(HUBSPOT_TIMEOUT_MS, 8000);
+  const named = buildHubSpotSubmission(saved, {
+    leadId: LEAD_ID,
+    submittedAt: SUBMITTED,
+    pageName: "ASBS Bid Review",
+  });
+  assert.equal(named.context.pageName, "ASBS Bid Review");
+  assert.equal(submission.context.pageName, INTAKE_PAGE_NAME);
   assert.equal(splitName("Ada").lastname, "");
   assert.deepEqual(splitName("Eric LeBeaux"), { firstname: "Eric", lastname: "LeBeaux" });
   assert.deepEqual(splitName("Mary Ann Smith"), { firstname: "Mary Ann", lastname: "Smith" });
@@ -233,4 +240,68 @@ test("a HubSpot failure still saves the intake and records hubspotStatus", async
     await once(app.server, "close");
     fs.rmSync(dataDir, { recursive: true, force: true });
   }
+});
+
+test("pages contact inquiries forward allowed HubSpot fields and Render inquiries do not", async () => {
+  const allowed = new Set(["email", "firstname", "lastname", "phone", "company", "message", "naics", "nigp", "code_description"]);
+  async function postInquiry(pagesMode, hubspotFetch) {
+    const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "asbs-inquiry-"));
+    const app = createApp({
+      dataDir,
+      rootDir: path.resolve("."),
+      pagesMode,
+      hubspotFetch,
+      env: {
+        ASBS_ENV: "staging",
+        ASBS_DASHBOARD_PASSWORD: "test-dashboard-password",
+        ASBS_SESSION_SECRET: "test-session-secret",
+        HUBSPOT_INTAKE_ENABLED: "1",
+        HUBSPOT_PORTAL_ID: HUBSPOT_PORTAL_ID,
+        HUBSPOT_FORM_GUID: HUBSPOT_FORM_GUID,
+      },
+    });
+    app.server.listen(0, "127.0.0.1");
+    await once(app.server, "listening");
+    const base = `http://127.0.0.1:${app.server.address().port}`;
+    try {
+      const response = await fetch(base + "/api/inquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "Test Customer",
+          organization: "Example Consulting Co",
+          email: "contact.hubspot@example.com",
+          phone: "(281) 555-0100",
+          topic: "consulting",
+          message: "Please call about a notice.",
+          consent: true,
+        }),
+      });
+      assert.equal(response.status, 201);
+    } finally {
+      app.server.close();
+      await once(app.server, "close");
+      fs.rmSync(dataDir, { recursive: true, force: true });
+    }
+  }
+
+  const pagesCalls = [];
+  await postInquiry(true, async (_url, init) => {
+    pagesCalls.push(JSON.parse(init.body));
+    return new Response("{}", { status: 200 });
+  });
+  assert.equal(pagesCalls.length, 1);
+  const fields = Object.fromEntries(pagesCalls[0].fields.map((field) => [field.name, field.value]));
+  assert.equal(pagesCalls[0].fields.every((field) => allowed.has(field.name)), true);
+  assert.equal(fields.email, "contact.hubspot@example.com");
+  assert.equal(fields.company, "Example Consulting Co");
+  assert.match(fields.message, /^Website contact\nTopic: consulting\nPlease call about a notice\./);
+  assert.equal(JSON.stringify(pagesCalls[0]).includes("Please call about a notice."), true);
+
+  let renderCalls = 0;
+  await postInquiry(false, async () => {
+    renderCalls += 1;
+    return new Response("{}", { status: 200 });
+  });
+  assert.equal(renderCalls, 0);
 });

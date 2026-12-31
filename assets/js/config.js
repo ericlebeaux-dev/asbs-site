@@ -5,12 +5,10 @@
     host === "www.americanstandardbusinesssolutions.com" ||
     host === "americanstandardbusinesssolutions.com";
   // GitHub Pages serves the HTML on the production domain but cannot run /api.
-  // Intake, contact, vendor, quote, and dashboard calls go to the Render Node
-  // service. The hostname is asbs-staging. That name is not proof of a separate
-  // production environment. The owner has to decide whether this service is the
-  // production receiver or whether a different host should be set here.
+  // Form and API calls from the live domain go to the Cloudflare Pages Functions
+  // host. The custom domain stays on GitHub Pages until a later DNS change.
   // The public site does not book consultation slots.
-  var apiBase = onProductionDomain ? "https://asbs-staging.onrender.com" : "";
+  var apiBase = onProductionDomain ? "https://asbs-site.pages.dev" : "";
   window.ASBS_PUBLIC_CONFIG = {
     apiBase: apiBase,
     gaMeasurementId: "",
@@ -18,6 +16,7 @@
     phoneTel: "+12819257980",
     email: "info@americanstandardbusinesssolutions.com",
     timezone: "America/Chicago",
-    onProductionDomain: onProductionDomain
+    onProductionDomain: onProductionDomain,
+    bidReviewPayUrl: "https://buy.stripe.com/8x2bJ3bYI8ZfbjygnZafS07"
   };
 })();

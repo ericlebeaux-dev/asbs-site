@@ -25,7 +25,8 @@ test("confirmation and owner notice name the request and keep the cancellation c
   assert.match(messages.customer.text, /Cancellation code: secret-code/);
   assert.match(messages.customer.text, /does not set a response time/);
   assert.doesNotMatch(messages.customer.text, /promptly|business day/i);
-  assert.match(messages.customer.text, /Eric LeBeaux\nAmerican Standard Business Solutions\n\(281\) 925-7980/);
+  assert.match(messages.customer.text, /American Standard Business Solutions\n\(281\) 925-7980/);
+  assert.doesNotMatch(messages.customer.text, /Eric LeBeaux/);
   assert.equal(messages.customer.subject, "Thank you for contacting American Standard Business Solutions");
   assert.equal(messages.owner.to, "americanstandardsolutions@gmail.com");
   const custom = buildMessages({
@@ -107,7 +108,8 @@ test("customer confirmation is sent only when ASBS_CUSTOMER_CONFIRMATIONS is 1",
   const messages = sentMessages(calls);
   assert.equal(messages.length, 2);
   assert.match(messages[0], /To: visitor@example.com/);
-  assert.match(messages[0], /Eric LeBeaux/);
+  assert.match(messages[0], /American Standard Business Solutions/);
+  assert.doesNotMatch(messages[0], /Eric LeBeaux/);
   assert.match(messages[1], /To: americanstandardsolutions@gmail.com/);
   assert.match(messages[1], /The visitor confirmation was sent/);
   assert.equal(calls[1].options.headers.Authorization, "Bearer test-token");

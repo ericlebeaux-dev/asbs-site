@@ -5,7 +5,10 @@
   "description": "American Standard Business Solutions website and staging server",
   "scripts": {
     "start": "node server/index.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "build": "node scripts/build-pages.mjs",
+    "build:pages": "node scripts/build-pages.mjs",
+    "pages:dev": "npm run build:pages && wrangler pages dev dist --kv ASBS_STORE"
   },
   "engines": {
     "node": ">=22"
@@ -13,5 +16,8 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1166.0",
     "@aws-sdk/s3-request-presigner": "^3.1166.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.54.0"
   }
 }

@@ -35,8 +35,8 @@ test("guided help copy stays on ASBS facts and avoids banned wording", () => {
   assert.match(guide, /Ask a Custom Question/);
   assert.match(guide, /\(281\) 925-7980/);
   assert.match(guide, /info@americanstandardbusinesssolutions\.com/);
-  assert.match(guide, /Monday to Friday, 9:00 AM to 5:00 PM CT/);
-  assert.match(guide, /Veteran-Owned/);
+  assert.match(guide, /Monday to Friday, 9:00 a\.m\. to 5:00 p\.m\. CT/);
+  assert.match(guide, /Texas Veteran-Owned Business \(Texas Veterans Commission verified\)/);
   assert.match(guide, /intake\.html/);
   assert.match(guide, /does not promise a reply time/);
   assert.equal(guide.includes("\u2014"), false);

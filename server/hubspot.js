@@ -76,7 +76,7 @@ function interestLabel(value) {
   return INTEREST_LABELS[raw] || raw;
 }
 
-export function buildHubSpotSubmission(intake, { leadId, submittedAt, pageUri } = {}) {
+export function buildHubSpotSubmission(intake, { leadId, submittedAt, pageUri, pageName } = {}) {
   const { firstname, lastname } = splitName(intake.name);
   const codeDescription = text(intake.code_description) || text(intake.businessDescription);
   const visitorMessage = text(intake.notes) || text(intake.message);
@@ -129,7 +129,7 @@ export function buildHubSpotSubmission(intake, { leadId, submittedAt, pageUri } 
     fields,
     context: {
       pageUri: pageUri || INTAKE_PAGE_URI,
-      pageName: INTAKE_PAGE_NAME,
+      pageName: pageName || INTAKE_PAGE_NAME,
     },
   };
 }
@@ -222,6 +222,7 @@ export async function submitIntakeToHubSpot({
   leadId,
   submittedAt,
   pageUri,
+  pageName,
   env,
   fetchImpl = globalThis.fetch,
   log,
@@ -230,7 +231,7 @@ export async function submitIntakeToHubSpot({
   const target = hubspotIntakeTarget(env);
   if (!target) return { ok: false, status: 0, skipped: true, reason: "not_configured" };
   const { url } = target;
-  const payload = buildHubSpotSubmission(intake, { leadId, submittedAt, pageUri });
+  const payload = buildHubSpotSubmission(intake, { leadId, submittedAt, pageUri, pageName });
   const body = JSON.stringify(payload);
   let last = { ok: false, status: 0, error: "network" };
 

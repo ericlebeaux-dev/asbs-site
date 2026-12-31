@@ -20,8 +20,8 @@
   --asbs-accent-on-dark: #f3ddb0;
   --asbs-link: #12315c;
   --asbs-focus: #12315c;
-  --font-display: Palatino, "Palatino Linotype", "Iowan Old Style", Georgia, serif;
-  --font-body: "Segoe UI", system-ui, sans-serif;
+  --font-display: Garamond, Georgia, "Times New Roman", serif;
+  --font-body: Arial, Helvetica, sans-serif;
   --space: 1.25rem;
   --measure: 42rem;
   --page: 72rem;
@@ -449,6 +449,7 @@ a:hover { text-decoration: none; }
 .card ol,
 .prose ul,
 .prose ol { padding-left: 1.2rem; }
+.prose li, .prose p { overflow-wrap: anywhere; }
 
 .process {
   display: grid;

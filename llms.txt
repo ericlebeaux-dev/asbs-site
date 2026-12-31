@@ -1,17 +1,17 @@
 # American Standard Business Solutions
 
-> American Standard Business Solutions, LLC (ASBS) is a veteran-owned, Texas-based consulting firm. The initial consultation is free. ASBS does not promise a contract, a certification, funding, or an agency decision.
+> American Standard Business Solutions, LLC (ASBS) is a Texas Veteran-Owned Business (Texas Veterans Commission verified), based in Texas. The initial consultation is free. ASBS does not promise a contract, a certification, funding, or an agency decision.
 
-This file is a plain fact sheet for language models and other automated readers. Every statement below is already published on https://www.americanstandardbusinesssolutions.com. If a detail is not on the site, it is not listed here.
+This file is a plain fact sheet. Every statement below is already published on https://www.americanstandardbusinesssolutions.com. If a detail is not on the site, it is not listed here.
 
 ## Company
 
 - Legal name: American Standard Business Solutions, LLC
 - Short name: ASBS
 - Website: https://www.americanstandardbusinesssolutions.com
-- Ownership and place: Veteran-owned. Texas-based.
-- Veteran status: The Texas Veterans Commission has verified the owner's veteran status.
-- Leadership: ASBS is veteran-led. The home page says leadership brings nearly 23 years of Army service as a former Army Major.
+- Ownership and place: Texas Veteran-Owned Business (Texas Veterans Commission verified). Texas-based.
+- Veteran status: Texas Veteran-Owned Business (Texas Veterans Commission verified).
+- Leadership: ASBS is a Texas Veteran-Owned Business (Texas Veterans Commission verified).
 - Affiliation: ASBS is a private company. It is not affiliated with or endorsed by the U.S. Army or the Department of Defense.
 - Tagline on the site: People, Process, Solutions, Results.
 
@@ -49,11 +49,11 @@ Related published pages:
 
 The 30/60/90 roadmap is part of a paid consulting engagement. The initial consultation is free. After a written engagement agreement, ASBS builds that roadmap with the client: assess, plan, then implement and measure.
 
-Who the work is for, as published on the home page: veteran-owned businesses and nonprofits. Certification is a separate step. ASBS does not promise a grant or an award.
+Who the work is for, as published on the home page: businesses owned by veterans, and nonprofits. Certification is a separate step. ASBS does not promise a grant or an award.
 
 ## Engagements
 
-The consultation is free. If the client decides to continue, the scope and fee are set in a written engagement agreement. Paid work begins only after that agreement. The engagements page does not publish a price, and consulting is not sold from this website.
+The consultation is free. The bid packet review is $149. If the client decides to continue with other work, the scope and fee are set in a written engagement agreement. Paid work other than the bid packet review begins only after that agreement. The engagements page does not publish engagement prices.
 
 Three ways the work can be shared:
 
@@ -71,7 +71,7 @@ These identifiers describe the company. Each can be looked up in the registry th
 - CAGE: 20KS7
 - State: Texas CMBL registered
 - SAM.gov: registered
-- Veteran-owned: Veteran-owned
+- Veteran status: Texas Veteran-Owned Business (Texas Veterans Commission verified)
 - Based: Texas
 
 NAICS titles below are the 2022 Census names published on the home page. NIGP entries are the class-item numbers ASBS has published. Descriptions of the NIGP code are not copied on the site.
@@ -95,7 +95,7 @@ The codes reference page lets a visitor browse the official 2022 NAICS list and 
 ## Key pages
 
 - [Home](https://www.americanstandardbusinesssolutions.com/): consulting overview, free consultation, published registration facts
-- [About](https://www.americanstandardbusinesssolutions.com/about.html): veteran-owned, Texas-based firm and leadership background
+- [About](https://www.americanstandardbusinesssolutions.com/about.html): Texas Veteran-Owned Business (Texas Veterans Commission verified), Texas-based firm
 - [Services](https://www.americanstandardbusinesssolutions.com/services.html): growth, readiness, government opportunities, commercial opportunities
 - [Contracting readiness](https://www.americanstandardbusinesssolutions.com/contracting-readiness.html): seven readiness checks
 - [Pursue or pass](https://www.americanstandardbusinesssolutions.com/bid-no-bid.html): written pursue-or-pass note on one notice
@@ -104,5 +104,5 @@ The codes reference page lets a visitor browse the official 2022 NAICS list and 
 - [Call or email ASBS](https://www.americanstandardbusinesssolutions.com/consult.html): phone, email, and message options
 - [Contact](https://www.americanstandardbusinesssolutions.com/contact.html): phone, email, hours, and contact form
 - [NAICS and NIGP codes](https://www.americanstandardbusinesssolutions.com/codes.html): code lookup before a free consultation
-- [AI fact sheet](https://www.americanstandardbusinesssolutions.com/ai-info): this same published-facts summary as a web page
+- [Published facts](https://www.americanstandardbusinesssolutions.com/ai-info): this same published-facts summary as a web page
 - [llms.txt](https://www.americanstandardbusinesssolutions.com/llms.txt): this file

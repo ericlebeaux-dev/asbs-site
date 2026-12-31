@@ -9,13 +9,13 @@ export function pocPage() {
 <style>
   :root { color-scheme: light; --navy:#322e2a; --ivory:#f6f3ec; --paper:#fffdf8; --gold:#7a5610; --ink:#322e2a; --line:#ddd6c8; }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--ivory); color:var(--ink); font:1.05rem/1.5 "Segoe UI", system-ui, sans-serif; }
+  body { margin:0; background:var(--ivory); color:var(--ink); font:1.05rem/1.5 Arial, Helvetica, sans-serif; }
   a { color:#7a5610; }
   .skip { position:absolute; left:.75rem; top:.75rem; transform:translateY(-150%); background:#fff; color:var(--navy); padding:.6rem .9rem; }
   .skip:focus { transform:none; }
   header, main, footer { width:min(42rem, calc(100% - 2rem)); margin-inline:auto; }
   header { padding:1.5rem 0 0; }
-  h1, h2 { font-family:Palatino, Georgia, serif; color:var(--navy); font-weight:600; line-height:1.15; }
+  h1, h2 { font-family:Garamond, Georgia, "Times New Roman", serif; color:var(--navy); font-weight:600; line-height:1.15; }
   h1 { font-size:clamp(2rem, 5vw, 2.8rem); }
   .banner { background:#5c4310; color:#fffdf8; padding:.9rem 1rem; }
   form, .card { background:var(--paper); border:1px solid var(--line); border-radius:1rem; padding:1rem; margin:1rem 0; }

@@ -1,0 +1,8 @@
+name = "asbs-site"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-30"
+compatibility_flags = ["nodejs_compat"]
+
+# Bind KV in the Cloudflare dashboard as ASBS_STORE.
+# Do not put placeholder namespace ids here. Pages rejects invalid ids at deploy time.
+# Local: npx wrangler pages dev dist --kv ASBS_STORE

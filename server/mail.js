@@ -8,6 +8,7 @@ const KIND_LABEL = {
   contact: "message",
   quote: "quote request",
   vendor: "vendor registration",
+  bidreview: "bid review",
   reschedule: "updated consultation time",
   cancel: "consultation cancellation",
 };
@@ -66,6 +67,8 @@ export function mailerFromEnv(env = process.env, fetchImpl = globalThis.fetch) {
   return {
     configured,
     customerConfirmations,
+    transport: "gmail_api",
+    mock: false,
     from: MAILBOX,
     owner,
     reason: configured ? null : "Gmail send is not configured.",
@@ -121,7 +124,6 @@ export function buildMessages(submission, { customerSent = true, customerConfirm
     "",
     customerClosing,
     "",
-    "Eric LeBeaux",
     "American Standard Business Solutions",
     "(281) 925-7980",
   ].join("\n");

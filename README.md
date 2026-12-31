@@ -26,7 +26,81 @@ Owner alerts go to `info@americanstandardbusinesssolutions.com` once `GOOGLE_GMA
 - Google Analytics 4 is installed on the public pages with measurement ID `G-7GLXPEMQGJ`.
 - Writing to Google Calendar, until the owner sets the OAuth variables in `.env.example` on the server.
 
-See `docs/STAGING.md`, `docs/GOOGLE_CALENDAR_SETUP.md`, `docs/DEPLOYMENT.md`, and `docs/OWNER_APPROVAL_CHECKLIST.md`.
+See `docs/STAGING.md`, `docs/GOOGLE_CALENDAR_SETUP.md`, `docs/DEPLOYMENT.md`, `docs/CLOUDFLARE_PAGES.md`, and `docs/OWNER_APPROVAL_CHECKLIST.md`.
+
+## Deploy to Cloudflare Pages
+
+This branch can be hosted on the Cloudflare Pages free tier. Static files are copied to `dist/`. API routes run as Pages Functions in `functions/`. Do not merge this branch, change DNS, or deploy until the owner approves it. Render settings stay unchanged.
+
+Build command: `npm run build:pages` or `npm run build`
+
+Output directory: `dist`
+
+Local check:
+
+```bash
+npm install
+cp .dev.vars.example .dev.vars
+npm run pages:dev
+```
+
+`wrangler pages dev` serves the site at `http://127.0.0.1:8788` by default. Set `ASBS_MAIL_MOCK=1` in `.dev.vars` to accept form posts without calling Gmail.
+
+### Bindings
+
+| Binding | Type | Purpose |
+| --- | --- | --- |
+| `ASBS_STORE` | KV namespace | Lead, booking, event, and vendor upload records. Pages Functions have no durable disk. |
+
+Create the namespace in the Cloudflare dashboard and bind it as `ASBS_STORE`. Do not commit namespace ids or placeholder ids in `wrangler.toml`. Pages rejects invalid ids.
+
+### Environment variable names
+
+Set these in the Pages project. Names only. Do not commit values.
+
+Required for a working preview:
+
+- `ASBS_ENV`
+- `ASBS_NOTIFY_EMAIL`
+- `ASBS_DASHBOARD_PASSWORD`
+- `ASBS_SESSION_SECRET`
+- `ASBS_COOKIE_SECURE`
+
+Email pilot pages, not linked from the main nav:
+
+- `/bid-review/` paid bid review form ($149), stored under `bidreview:` in KV
+- `/unsubscribe/` one-click unsubscribe, stored under `unsub:<email>`
+- `GET /api/unsubscribes` CSV export, send `Authorization: Bearer` with `ADMIN_TOKEN`
+- `node scripts/unsub-link.js <email>` prints the signed footer URL
+
+Pilot env vars:
+
+- `UNSUB_SECRET` signs unsubscribe links. If it is unset, `/unsubscribe/` asks the visitor to type the email and confirm.
+- `ADMIN_TOKEN` protects the CSV export.
+- `UNSUB_BASE_URL` optional base for `scripts/unsub-link.js`. Default `https://asbs-site.pages.dev`.
+- `BID_REVIEW_PAY_URL` optional https payment link. The default is `https://buy.stripe.com/8x2bJ3bYI8ZfbjygnZafS07`. After a bid review is saved, the page sends the visitor there. An env value overrides the default.
+
+Mail, pick one path:
+
+- Gmail API (preferred, same as Render): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_GMAIL_REFRESH_TOKEN`
+- Cloudflare Email Sending fallback: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_API_TOKEN`, `ASBS_MAIL_FROM`
+- Local mock only: `ASBS_MAIL_MOCK`
+
+Optional, same names as Render:
+
+- `ASBS_CUSTOMER_CONFIRMATIONS`
+- `GOOGLE_REFRESH_TOKEN`, `GOOGLE_CALENDAR_ID`
+- `GOOGLE_SHEETS_REFRESH_TOKEN`, `SHEETS_LIBRARY_ID`, `SHEETS_LIVE_WRITES`
+- `HUBSPOT_INTAKE_ENABLED`, `HUBSPOT_PORTAL_ID`, `HUBSPOT_FORM_GUID`
+- `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`
+- `SOFTR_PUSH_ENABLED`, `SOFTR_API_KEY`, `SOFTR_DATABASE_ID`, `SOFTR_CLIENTS_TABLE_ID`, `SOFTR_INTAKE_TABLE_ID`
+- `DOCS_ENABLED`, `POC_PAGE_ENABLED`, `DOCS_S3_ENDPOINT`, `DOCS_S3_REGION`, `DOCS_S3_BUCKET`, `DOCS_S3_KEY_ID`, `DOCS_S3_SECRET`, `DOCS_MAX_BYTES`
+- `DOCUMENSO_API_TOKEN`, `DOCUMENSO_TEMPLATE_ID`, `DOCUMENSO_BASE_URL`, `DOCUMENSO_DELETE_COMPLETED`
+- `ASBS_MIN_NOTICE_HOURS`, `ASBS_BUFFER_MINUTES`, `ASBS_SLOT_DAYS`
+
+`assets/js/config.js` sends the live GitHub Pages domain to `https://asbs-site.pages.dev`. A `*.pages.dev` preview uses same-origin `/api`. The custom domain stays on GitHub Pages until a later DNS change.
+
+Owner dashboard steps are in `docs/CLOUDFLARE_PAGES.md`.
 
 ## Document upload and signature
 

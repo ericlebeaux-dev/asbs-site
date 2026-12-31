@@ -1,8 +1,12 @@
 node_modules/
 data/
+dist/
+.wrangler/
+.dev.vars
 .env
 .env.*
 !.env.example
+!.dev.vars.example
 *.log
 .DS_Store
 command-center-home-*

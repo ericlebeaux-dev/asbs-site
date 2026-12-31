@@ -138,9 +138,12 @@ test("public pages keep the consultation free and hide internal handoff copy", (
     assert.match(html, /\(281\) 925-7980/);
   }
   for (const file of ["packages.html", "intake.html", "thanks.html"]) {
-    assert.equal(/\$\d/.test(fs.readFileSync(file, "utf8")), false, file);
+    const html = fs.readFileSync(file, "utf8");
+    const amounts = [...html.matchAll(/\$([0-9][0-9,]*)/g)].map((match) => match[1]);
+    for (const amount of amounts) assert.equal(amount, "149", `${file} $${amount}`);
+    if (file !== "thanks.html") assert.match(html, /The consultation is free\. The bid packet review is \$149\./);
   }
-  const site = ["index.html", "about.html", "contact.html", "services.html", "refund.html", "terms.html", "privacy.html"].map((file) => fs.readFileSync(file, "utf8")).join("\n");
+  const site = ["index.html", "about.html", "contact.html", "services.html", "refunds/index.html", "terms.html", "privacy.html"].map((file) => fs.readFileSync(file, "utf8")).join("\n");
   assert.equal(/minority-owned|minority-led/i.test(site), false);
   assert.equal(/opened chemical|product and facility|merchandise/i.test(site), false);
   assert.match(site, /Monday to Friday, 9:00 a\.m\. to 5:00 p\.m\. Central Time/);

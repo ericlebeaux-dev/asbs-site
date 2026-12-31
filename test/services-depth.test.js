@@ -26,10 +26,14 @@ test("new service sections and sources are present", () => {
   for (const id of ["anatomy", "decision-questions", "notice-types", "government", "commercial"]) {
     assert.match(html["bid-no-bid.html"], new RegExp(`id="${id}"`));
   }
-  assert.match(html["about.html"], /id="background"/);
-  assert.match(html["about.html"], /former Army Major/);
+  assert.equal(html["about.html"].includes("The job is planning, scheduling"), false);
+  assert.equal(html["about.html"].includes("twenty years"), false);
+  assert.equal(html["about.html"].includes("The discipline behind the method"), false);
   assert.match(html["about.html"], /not affiliated with or endorsed by the U\.S\. Army or the Department of Defense/);
-  assert.match(html["index.html"], /former Army Major/);
+  assert.equal(html["about.html"].includes("Army Major"), false);
+  assert.equal(html["index.html"].includes("Army Major"), false);
+  assert.equal(html["about.html"].includes("23 years"), false);
+  assert.equal(html["index.html"].includes("23 years"), false);
   assert.match(html["index.html"], /Texas CMBL registered/);
   assert.match(html["about.html"], /Texas CMBL registered/);
   for (const file of ["services.html", "contracting-readiness.html", "bid-no-bid.html"]) {
@@ -41,7 +45,7 @@ test("new service sections and sources are present", () => {
 });
 
 test("public dollar figures stay inside the cited set", () => {
-  const allowed = new Set(["15,000", "350,000", "25,000", "150,000", "35,000", "70", "9 million", "14 million"]);
+  const allowed = new Set(["15,000", "350,000", "25,000", "150,000", "35,000", "70", "9 million", "14 million", "149"]);
   const banned = ["$199", "$249", "$349", "free or paid", "from this site", "already described", "Boots to Business", "$70 million", "$80,000"];
   for (const file of pages) {
     for (const phrase of banned) assert.equal(html[file].includes(phrase), false, `${file} ${phrase}`);
