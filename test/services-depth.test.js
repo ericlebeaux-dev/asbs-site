@@ -26,7 +26,9 @@ test("new service sections and sources are present", () => {
   for (const id of ["anatomy", "decision-questions", "notice-types", "government", "commercial"]) {
     assert.match(html["bid-no-bid.html"], new RegExp(`id="${id}"`));
   }
-  assert.match(html["about.html"], /id="background"/);
+  assert.equal(html["about.html"].includes("The job is planning, scheduling"), false);
+  assert.equal(html["about.html"].includes("twenty years"), false);
+  assert.equal(html["about.html"].includes("The discipline behind the method"), false);
   assert.match(html["about.html"], /not affiliated with or endorsed by the U\.S\. Army or the Department of Defense/);
   assert.equal(html["about.html"].includes("Army Major"), false);
   assert.equal(html["index.html"].includes("Army Major"), false);
