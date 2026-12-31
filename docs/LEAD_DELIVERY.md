@@ -13,6 +13,8 @@ The local JSON file under `ASBS_DATA_DIR` is still written first. On Render's fr
 
 A new submission id saves one lead, then sends one owner email, one HubSpot post, and one sheet row when those paths are configured. The same submission id returns the original reference and does not send a second email, HubSpot post, or sheet row.
 
+On the Cloudflare Pages preview host `asbs-site.pages.dev`, HubSpot intake defaults on with the public portal and form ids above. No HubSpot secret is required. An explicit `HUBSPOT_INTAKE_ENABLED`, `HUBSPOT_PORTAL_ID`, or `HUBSPOT_FORM_GUID` value overrides that default, including `HUBSPOT_INTAKE_ENABLED=0`. Localhost and other preview hostnames stay off unless those variables are set. When the custom domain moves to Cloudflare, add that hostname to the Pages default list. Contact inquiries and bid review requests on that Pages host are forwarded to the same HubSpot form. A HubSpot failure does not change the visitor response.
+
 Softr is a later, optional copy. It stays off until `SOFTR_PUSH_ENABLED=1` and the database and table ids are set. See `docs/SOFTR_PUSH.md`. A Softr failure does not change the visitor's "Request received" response, and a retried submission id does not create a second Softr row.
 
 ## Set these on Render at deploy time

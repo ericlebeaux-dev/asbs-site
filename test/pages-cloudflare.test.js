@@ -4,6 +4,8 @@ import { createKvStore } from "../server/kv-store.js";
 import { pagesMailerFromEnv } from "../server/pages-mail.js";
 import { createNodeResponse, toNodeRequest } from "../server/fetch-adapter.js";
 import { createRuntime, handleHttp } from "../server/app.js";
+import { onPagesRequest, pagesHubSpotEnv } from "../functions/_lib/handler.js";
+import { HUBSPOT_FORM_GUID, HUBSPOT_PORTAL_ID } from "../server/hubspot.js";
 
 test("kv store saves an intake lead and survives a reload", async () => {
   const memory = new Map();
@@ -88,4 +90,37 @@ test("pages runtime accepts an intake and records a mocked owner alert", async (
   assert.equal(response.status, 201);
   assert.equal(typeof data.leadId, "string");
   assert.equal(store.snapshot().leads.length, 1);
+});
+
+test("pages.dev defaults HubSpot on, and other hosts stay off unless configured", async () => {
+  const preview = pagesHubSpotEnv(new Request("https://asbs-site.pages.dev/api/health"), {});
+  assert.equal(preview.HUBSPOT_INTAKE_ENABLED, "1");
+  assert.equal(preview.HUBSPOT_PORTAL_ID, HUBSPOT_PORTAL_ID);
+  assert.equal(preview.HUBSPOT_FORM_GUID, HUBSPOT_FORM_GUID);
+
+  const disabled = pagesHubSpotEnv(new Request("https://asbs-site.pages.dev/api/health"), {
+    HUBSPOT_INTAKE_ENABLED: "0",
+  });
+  assert.equal(disabled.HUBSPOT_INTAKE_ENABLED, "0");
+
+  const local = pagesHubSpotEnv(new Request("http://127.0.0.1/api/health"), {});
+  assert.equal(local.HUBSPOT_INTAKE_ENABLED, undefined);
+
+  const other = pagesHubSpotEnv(new Request("https://preview.asbs-site.pages.dev/api/health"), {});
+  assert.equal(other.HUBSPOT_INTAKE_ENABLED, undefined);
+
+  const health = await onPagesRequest({
+    request: new Request("https://asbs-site.pages.dev/api/health"),
+    env: {},
+  });
+  const body = await health.json();
+  assert.equal(health.status, 200);
+  assert.equal(body.leads.hubspotEnabled, true);
+
+  const localHealth = await onPagesRequest({
+    request: new Request("http://127.0.0.1:8788/api/health"),
+    env: {},
+  });
+  const localBody = await localHealth.json();
+  assert.equal(localBody.leads.hubspotEnabled, false);
 });

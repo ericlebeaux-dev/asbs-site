@@ -296,6 +296,12 @@ async function routeApi(req, res, url, ctx) {
       organization: fields.organization,
       summaryLines: [`Topic: ${fields.topic}`, fields.preferredContact ? `Preferred contact: ${fields.preferredContact}` : "", `Message: ${fields.message}`].filter(Boolean),
     });
+    if (ctx.pagesMode && !saved.replay) {
+      await forwardIntakeToHubSpot(ctx, {
+        ...fields,
+        notes: ["Website contact", `Topic: ${fields.topic}`, fields.message].join("\n"),
+      }, saved.lead, req);
+    }
     await remember(store, config, "contact");
     sendJson(res, 201, {
       leadId: saved.lead.id,

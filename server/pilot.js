@@ -1,4 +1,5 @@
 import { bidReviewMail, bidReviewQuietSpam, saveBidReview, validateBidReview } from "./bid-review.js";
+import { pageUriFromReferer, submitIntakeToHubSpot } from "./hubspot.js";
 import { pagesMailerFromEnv } from "./pages-mail.js";
 import { pilotKv } from "./pilot-kv.js";
 import {
@@ -98,7 +99,74 @@ async function notifyOwner(env, record) {
   }
 }
 
-export async function handlePilotRequest(request, env = {}, kvBinding) {
+function bidReviewNotes(record) {
+  const lines = [
+    "Bid review request ($149)",
+    `Solicitation: ${record.solicitation}`,
+    `Agency: ${record.agency}`,
+    `Review request: ${record.reviewRequest}`,
+    "Payment: pending",
+    "Consent: yes",
+  ];
+  if (record.src) lines.push(`Source: ${record.src}`);
+  if (record.utmSource) lines.push(`UTM source: ${record.utmSource}`);
+  if (record.utmMedium) lines.push(`UTM medium: ${record.utmMedium}`);
+  if (record.utmCampaign) lines.push(`UTM campaign: ${record.utmCampaign}`);
+  if (record.utmTerm) lines.push(`UTM term: ${record.utmTerm}`);
+  if (record.utmContent) lines.push(`UTM content: ${record.utmContent}`);
+  return lines.join("\n");
+}
+
+function bidReviewPageUri(request) {
+  const referer = request.headers.get("referer") || request.headers.get("referrer") || "";
+  if (referer) return pageUriFromReferer(referer);
+  try {
+    const url = new URL(request.url);
+    return `${url.origin}/bid-review/`;
+  } catch {
+    return "https://asbs-site.pages.dev/bid-review/";
+  }
+}
+
+async function forwardBidReview(env, record, request, kv, fetchImpl) {
+  const status = {
+    ok: false,
+    status: 0,
+    skipped: false,
+    reason: null,
+    time: new Date().toISOString(),
+  };
+  try {
+    const result = await submitIntakeToHubSpot({
+      intake: {
+        name: record.name,
+        email: record.email,
+        phone: record.phone,
+        organization: record.company,
+        notes: bidReviewNotes(record),
+      },
+      leadId: record.id,
+      submittedAt: record.createdAt,
+      pageUri: bidReviewPageUri(request),
+      pageName: "ASBS Bid Review",
+      env,
+      fetchImpl: fetchImpl || globalThis.fetch,
+    });
+    status.ok = result.ok === true;
+    status.status = Number(result.status) || 0;
+    status.skipped = result.skipped === true;
+    status.reason = result.reason || null;
+  } catch {
+    status.reason = "unexpected";
+  }
+  record.hubspot = status;
+  try {
+    await kv.put(`bidreview:${record.id}`, JSON.stringify(record));
+  } catch { /* The visitor response still succeeds. */ }
+  return status;
+}
+
+export async function handlePilotRequest(request, env = {}, kvBinding, options = {}) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/$/, "") || "/";
   if (path !== "/api/bid-review" && path !== "/api/unsubscribe" && path !== "/api/unsubscribes") {
@@ -125,6 +193,7 @@ export async function handlePilotRequest(request, env = {}, kvBinding) {
       const fields = validateBidReview(body);
       const record = await saveBidReview(kv, fields);
       const mail = await notifyOwner(env, record);
+      await forwardBidReview(env, record, request, kv, options.fetchImpl);
       return json(201, {
         ok: true,
         id: record.id,

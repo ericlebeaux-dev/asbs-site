@@ -6,6 +6,7 @@ import test from "node:test";
 import { handlePilotRequest } from "../server/pilot.js";
 import { memoryPilotKv } from "../server/pilot-kv.js";
 import { signedUnsubUrl, unsubToken } from "../server/unsubscribe.js";
+import { HUBSPOT_FORM_GUID, HUBSPOT_PORTAL_ID } from "../server/hubspot.js";
 
 const root = path.resolve(".");
 
@@ -13,13 +14,13 @@ function read(file) {
   return fs.readFileSync(path.join(root, file), "utf8");
 }
 
-async function call(kv, env, pathname, { method = "POST", body, headers = {} } = {}) {
+async function call(kv, env, pathname, { method = "POST", body, headers = {}, fetchImpl } = {}) {
   const request = new Request("https://asbs-site.pages.dev" + pathname, {
     method,
     headers: { "Content-Type": "application/json", ...headers },
     body: body ? JSON.stringify(body) : undefined,
   });
-  const response = await handlePilotRequest(request, env, kv);
+  const response = await handlePilotRequest(request, env, kv, fetchImpl ? { fetchImpl } : {});
   const text = await response.text();
   let data = text;
   try { data = JSON.parse(text); } catch { /* CSV stays text. */ }
@@ -186,6 +187,103 @@ test("RFC 8058 one-click POST unsubscribes with the signed query params", async 
   const response = await handlePilotRequest(request, { UNSUB_SECRET: secret }, kv);
   assert.equal(response.status, 200);
   assert.equal(JSON.parse(await kv.get("unsub:oneclick@example.com")).email, "oneclick@example.com");
+});
+
+test("bid review forwards an allowed HubSpot payload and still returns the pay URL when HubSpot fails", async () => {
+  const allowed = new Set(["email", "firstname", "lastname", "phone", "company", "message", "naics", "nigp", "code_description"]);
+  const enabled = {
+    HUBSPOT_INTAKE_ENABLED: "1",
+    HUBSPOT_PORTAL_ID: HUBSPOT_PORTAL_ID,
+    HUBSPOT_FORM_GUID: HUBSPOT_FORM_GUID,
+  };
+  const kv = memoryPilotKv();
+  const calls = [];
+  const saved = await call(kv, enabled, "/api/bid-review", {
+    body: bidPayload({
+      name: "Test Customer",
+      company: "Example Consulting Co",
+      email: "bid.hubspot@example.com",
+      phone: "(281) 555-0100",
+      src: "email-pilot",
+      utmSource: "newsletter",
+    }),
+    fetchImpl: async (_url, init) => {
+      calls.push(JSON.parse(init.body));
+      return new Response("{}", { status: 200 });
+    },
+  });
+  assert.equal(saved.status, 201);
+  assert.equal(saved.data.payUrl, "https://buy.stripe.com/8x2bJ3bYI8ZfbjygnZafS07");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].fields.every((field) => allowed.has(field.name)), true);
+  const fields = Object.fromEntries(calls[0].fields.map((field) => [field.name, field.value]));
+  assert.equal(fields.email, "bid.hubspot@example.com");
+  assert.equal(fields.company, "Example Consulting Co");
+  assert.equal(fields.message.startsWith("Bid review request ($149)"), true);
+  assert.match(fields.message, /Solicitation: FA3300-00-R-0001/);
+  assert.match(fields.message, /Agency: Example Agency/);
+  assert.match(fields.message, /Payment: pending/);
+  assert.match(fields.message, /Consent: yes/);
+  assert.match(fields.message, /Source: email-pilot/);
+  assert.match(fields.message, /UTM source: newsletter/);
+  assert.equal(calls[0].context.pageName, "ASBS Bid Review");
+  const record = JSON.parse(await kv.get(`bidreview:${saved.data.id}`));
+  assert.equal(record.hubspot.ok, true);
+  assert.equal(record.payment, "pending");
+
+  const disabledKv = memoryPilotKv();
+  let disabledCalls = 0;
+  const disabled = await call(disabledKv, { HUBSPOT_INTAKE_ENABLED: "0" }, "/api/bid-review", {
+    body: bidPayload({ email: "bid.disabled@example.com" }),
+    fetchImpl: async () => {
+      disabledCalls += 1;
+      return new Response("{}", { status: 200 });
+    },
+  });
+  assert.equal(disabled.status, 201);
+  assert.equal(disabledCalls, 0);
+
+  const spamKv = memoryPilotKv();
+  let spamCalls = 0;
+  const spam = await call(spamKv, enabled, "/api/bid-review", {
+    body: bidPayload({ company_url: "https://spam.example", email: "bid.spam@example.com" }),
+    fetchImpl: async () => {
+      spamCalls += 1;
+      return new Response("{}", { status: 200 });
+    },
+  });
+  assert.equal(spam.status, 201);
+  assert.equal(spamCalls, 0);
+
+  const failKv = memoryPilotKv();
+  const failed = await call(failKv, enabled, "/api/bid-review", {
+    body: bidPayload({ email: "bid.fail@example.com" }),
+    fetchImpl: async () => {
+      throw new Error("network down");
+    },
+  });
+  assert.equal(failed.status, 201);
+  assert.equal(failed.data.payUrl, "https://buy.stripe.com/8x2bJ3bYI8ZfbjygnZafS07");
+  const failedRecord = JSON.parse(await failKv.get(`bidreview:${failed.data.id}`));
+  assert.equal(failedRecord.hubspot.ok, false);
+});
+
+test("unsubscribe does not forward to HubSpot", async () => {
+  const kv = memoryPilotKv();
+  let calls = 0;
+  const saved = await call(kv, {
+    HUBSPOT_INTAKE_ENABLED: "1",
+    HUBSPOT_PORTAL_ID: HUBSPOT_PORTAL_ID,
+    HUBSPOT_FORM_GUID: HUBSPOT_FORM_GUID,
+  }, "/api/unsubscribe", {
+    body: { email: "unsub.hubspot@example.com", confirm: true },
+    fetchImpl: async () => {
+      calls += 1;
+      return new Response("{}", { status: 200 });
+    },
+  });
+  assert.equal(saved.status, 200);
+  assert.equal(calls, 0);
 });
 
 test("unsub-link script prints a signed preview URL", () => {

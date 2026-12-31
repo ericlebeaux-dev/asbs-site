@@ -4,6 +4,7 @@ import { pagesMailerFromEnv } from "../../server/pages-mail.js";
 import { createNodeResponse, stringEnv, toNodeRequest } from "../../server/fetch-adapter.js";
 import { PRIVATE_PAGES } from "./private-html.js";
 import { handlePilotRequest } from "../../server/pilot.js";
+import { HUBSPOT_FORM_GUID, HUBSPOT_PORTAL_ID } from "../../server/hubspot.js";
 
 const stores = new WeakMap();
 const limits = new Map();
@@ -16,9 +17,22 @@ function storeFor(env) {
   return store;
 }
 
+export function pagesHubSpotEnv(request, env = {}) {
+  const merged = { ...env };
+  let hostname = "";
+  try { hostname = new URL(request.url).hostname; } catch { hostname = ""; }
+  if (hostname !== "asbs-site.pages.dev") return merged;
+  if (!Object.prototype.hasOwnProperty.call(env, "HUBSPOT_INTAKE_ENABLED")) merged.HUBSPOT_INTAKE_ENABLED = "1";
+  if (!String(env.HUBSPOT_PORTAL_ID || "").trim()) merged.HUBSPOT_PORTAL_ID = HUBSPOT_PORTAL_ID;
+  if (!String(env.HUBSPOT_FORM_GUID || "").trim()) merged.HUBSPOT_FORM_GUID = HUBSPOT_FORM_GUID;
+  return merged;
+}
+
 export async function onPagesRequest(context) {
-  const env = stringEnv(context.env);
-  const pilot = await handlePilotRequest(context.request, env, context.env.ASBS_STORE);
+  const env = pagesHubSpotEnv(context.request, stringEnv(context.env));
+  const pilot = await handlePilotRequest(context.request, env, context.env.ASBS_STORE, {
+    fetchImpl: context.hubspotFetch,
+  });
   if (pilot) return pilot;
   const store = storeFor(context.env);
   if (typeof store.ready === "function") await store.ready();
@@ -30,6 +44,7 @@ export async function onPagesRequest(context) {
     },
     store,
     mailer: pagesMailerFromEnv(env),
+    hubspotFetch: context.hubspotFetch,
     pagesMode: true,
     privatePages: PRIVATE_PAGES,
     limits,
