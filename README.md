@@ -78,7 +78,7 @@ Pilot env vars:
 - `UNSUB_SECRET` signs unsubscribe links. If it is unset, `/unsubscribe/` asks the visitor to type the email and confirm.
 - `ADMIN_TOKEN` protects the CSV export.
 - `UNSUB_BASE_URL` optional base for `scripts/unsub-link.js`. Default `https://asbs-site.pages.dev`.
-- `BID_REVIEW_PAY_URL` optional https payment link. After a bid review is saved, the page sends the visitor there. If it is unset, the page says ASBS will email a secure payment link.
+- `BID_REVIEW_PAY_URL` optional https payment link. The default is `https://buy.stripe.com/8x2bJ3bYI8ZfbjygnZafS07`. After a bid review is saved, the page sends the visitor there. An env value overrides the default.
 
 Mail, pick one path:
 

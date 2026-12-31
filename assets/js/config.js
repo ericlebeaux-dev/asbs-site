@@ -18,6 +18,7 @@
     phoneTel: "+12819257980",
     email: "info@americanstandardbusinesssolutions.com",
     timezone: "America/Chicago",
-    onProductionDomain: onProductionDomain
+    onProductionDomain: onProductionDomain,
+    bidReviewPayUrl: "https://buy.stripe.com/8x2bJ3bYI8ZfbjygnZafS07"
   };
 })();

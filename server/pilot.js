@@ -26,17 +26,19 @@ function clientIp(request) {
     || "unknown";
 }
 
+export const DEFAULT_BID_REVIEW_PAY_URL = "https://buy.stripe.com/8x2bJ3bYI8ZfbjygnZafS07";
+
 function bidReviewPayUrl(env) {
-  const raw = String(env.BID_REVIEW_PAY_URL || "").trim();
-  if (!/^https:\/\/[^\s]+$/i.test(raw)) return "";
+  const raw = String(env.BID_REVIEW_PAY_URL || DEFAULT_BID_REVIEW_PAY_URL).trim();
+  if (!/^https:\/\/[^\s]+$/i.test(raw)) return DEFAULT_BID_REVIEW_PAY_URL;
   return raw;
 }
 
 function bidReviewMessage(payUrl) {
   if (payUrl) {
-    return "Your bid review request was saved. Your review starts once payment clears. Continue to the secure payment page. A review can't promise an award, a contract, or a certification.";
+    return "Your bid review request was saved. You'll get the written note within 3 business days after your payment and packet come in. Continue to the secure payment page. A review can't promise an award, a contract, or a certification.";
   }
-  return "Your bid review request was saved. We'll email you a secure payment link. Your review starts once payment clears. A review can't promise an award, a contract, or a certification.";
+  return "Your bid review request was saved. We'll email you a secure payment link. You'll get the written note within 3 business days after your payment and packet come in. A review can't promise an award, a contract, or a certification.";
 }
 
 function allowRate(request, bucket, limit = 20) {

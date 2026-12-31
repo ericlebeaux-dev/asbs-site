@@ -18,11 +18,12 @@
     try { return new URLSearchParams(location.search); } catch (error) { return new URLSearchParams(); }
   }
 
+  if (thanks) thanks.hidden = true;
   if (params().get("paid") === "1") {
     form.hidden = true;
     if (intro) intro.hidden = true;
     if (thanks) thanks.hidden = false;
-    show("Thank you. Your review starts once payment clears.", "ok");
+    show("Payment received. Your 3 business day clock starts once we have your payment and packet.", "ok");
     return;
   }
 
@@ -55,9 +56,10 @@
     try {
       var result = await window.ASBS.apiFetch("/api/bid-review", { method: "POST", body: body });
       form.hidden = true;
-      if (result.payUrl && /^https:\/\//i.test(result.payUrl)) {
+      var payUrl = result.payUrl || (window.ASBS_PUBLIC_CONFIG && window.ASBS_PUBLIC_CONFIG.bidReviewPayUrl) || "";
+      if (payUrl && /^https:\/\//i.test(payUrl)) {
         show("Your request was saved. Opening the secure payment page.", "ok");
-        location.assign(result.payUrl);
+        location.assign(payUrl);
         return;
       }
       show(result.message || "We'll email you a secure payment link.", "ok");

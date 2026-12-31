@@ -39,6 +39,9 @@ test("public copy follows the standing wording, contact, font, and dash rules", 
   assert.match(read("assets/css/site.css"), /Garamond, Georgia, "Times New Roman", serif/);
   assert.match(read("assets/css/site.css"), /Arial, Helvetica, sans-serif/);
   assert.match(read("bid-review/index.html"), /\$149/);
-  assert.match(read("bid-review/index.html"), /Your review starts once payment clears\./);
+  assert.match(read("bid-review/index.html"), /within 3 business days after your payment and packet come in/);
+  assert.equal(read("bid-review/index.html").includes("after payment clears"), false);
+  assert.match(read("terms.html"), /within 3 business days after the client's payment and bid packet come in/);
+  assert.match(read("refunds/index.html"), /within 3 business days after the client's payment and bid packet come in/);
   assert.match(read("assets/js/config.js"), /https:\/\/asbs-staging\.onrender\.com/);
 });

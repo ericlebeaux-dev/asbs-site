@@ -15,7 +15,7 @@ Pages Functions cannot open SMTP sockets. They can call HTTPS APIs. Keep Gmail A
 5. Set the build command to `npm run build:pages`.
 6. Set the output directory to `dist`.
 7. Confirm the Functions directory is `functions`.
-8. Add the environment variables listed in the README. Put secrets in the dashboard, not in git. For the email pilot, set `UNSUB_SECRET` and `ADMIN_TOKEN`. Set `BID_REVIEW_PAY_URL` when the payment link is ready.
+8. Add the environment variables listed in the README. Put secrets in the dashboard, not in git. For the email pilot, set `UNSUB_SECRET` and `ADMIN_TOKEN`. `BID_REVIEW_PAY_URL` defaults to the public Stripe link. Set it only to override that default.
 9. After the first preview deploy, open `/api/health` on the `pages.dev` host. `ok` should be true.
 
 Do not attach `www.americanstandardbusinesssolutions.com` until the owner approves DNS and the `config.js` change.

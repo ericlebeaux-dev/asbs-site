@@ -58,11 +58,13 @@ test("bid review and unsubscribe pages stay noindex and off the public lists", (
   }
   const review = read("bid-review/index.html");
   assert.match(review, /Book a bid review/);
-  assert.match(review, /Send us a past or upcoming bid packet, and we'll send back a short written note with the 2 or 3 things we'd fix\. The review is \$149, and the full amount comes off the bid readiness kit if you go ahead\./);
-  assert.match(review, /Your review starts once payment clears\./);
+  assert.match(review, /Send us a past or upcoming bid packet, and we'll send back a short written note with the 2 or 3 things we'd fix\./);
+  assert.match(review, /within 3 business days after your payment and packet come in/);
+  assert.equal(review.includes("after payment clears"), false);
+  assert.equal(review.includes("Your review starts once payment clears"), false);
   assert.match(review, /A review can't promise an award, a contract, or a certification\./);
   assert.match(review, /Texas Veteran-Owned Business \(Texas Veterans Commission verified\)/);
-  assert.match(review, /The consultation is free\. The bid packet review is \$149, and you'll get the written note within 3 business days after payment clears\. If we miss that window, you get a full refund\./);
+  assert.match(review, /The consultation is free\. The bid packet review is \$149\. You'll get the written note within 3 business days after your payment and packet come in\. If we miss that window, you get a full refund\. The full \$149 comes off the bid readiness kit if you go ahead\./);
   assert.equal(/No charge|reply time|free bid review|free review/i.test(review), false);
   const unsub = read("unsubscribe/index.html");
   assert.match(unsub, /Enter your email to stop messages from ASBS\./);
@@ -87,8 +89,7 @@ test("bid review stores a KV record and still succeeds when mail is off", async 
   });
   assert.equal(saved.status, 201);
   assert.equal(saved.data.ok, true);
-  assert.equal(saved.data.payUrl, undefined);
-  assert.match(saved.data.message, /We'll email you a secure payment link/);
+  assert.equal(saved.data.payUrl, "https://buy.stripe.com/8x2bJ3bYI8ZfbjygnZafS07");
   const raw = await kv.get(`bidreview:${saved.data.id}`);
   const record = JSON.parse(raw);
   assert.equal(record.email, "pilot.review@example.com");
@@ -98,6 +99,27 @@ test("bid review stores a KV record and still succeeds when mail is off", async 
   assert.equal(record.utmCampaign, "bid-review");
 });
 
+test("bid review uses the default Stripe payment link and keeps the paid thank-you behind paid=1", () => {
+  const review = read("bid-review/index.html");
+  const script = read("assets/js/bid-review.js");
+  assert.match(review, /id="paidThanks" hidden/);
+  assert.match(review, /Payment received\. Your 3 business day clock starts once we have your payment and packet\./);
+  assert.match(script, /params\(\)\.get\("paid"\) === "1"/);
+  assert.match(script, /thanks\.hidden = true/);
+  assert.match(read("assets/js/config.js"), /https:\/\/buy\.stripe\.com\/8x2bJ3bYI8ZfbjygnZafS07/);
+  assert.equal(review.includes("\u2014"), false);
+  assert.equal(review.includes("\u2013"), false);
+});
+
+test("bid review returns the default Stripe link, and an env override replaces it", async () => {
+  const kv = memoryPilotKv();
+  const saved = await call(kv, {}, "/api/bid-review", {
+    body: bidPayload({ email: "default.pay@example.com" }),
+  });
+  assert.equal(saved.status, 201);
+  assert.equal(saved.data.payUrl, "https://buy.stripe.com/8x2bJ3bYI8ZfbjygnZafS07");
+});
+
 test("bid review returns the payment URL when BID_REVIEW_PAY_URL is set", async () => {
   const kv = memoryPilotKv();
   const saved = await call(kv, { BID_REVIEW_PAY_URL: "https://pay.example/bid-review" }, "/api/bid-review", {
@@ -105,7 +127,7 @@ test("bid review returns the payment URL when BID_REVIEW_PAY_URL is set", async 
   });
   assert.equal(saved.status, 201);
   assert.equal(saved.data.payUrl, "https://pay.example/bid-review");
-  assert.match(saved.data.message, /payment clears/);
+  assert.match(saved.data.message, /within 3 business days after your payment and packet come in/);
 });
 
 test("bid review honeypot looks successful and does not store", async () => {
