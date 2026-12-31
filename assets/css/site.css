@@ -1657,6 +1657,21 @@ html.motion .roadmap-line.is-drawn .roadmap-line-fill {
   margin-top: 0.2rem;
 }
 
+@media (max-width: 430px) {
+  main {
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .site-footer {
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has(.mobile-consult) main,
+  body:has(.mobile-consult) .site-footer {
+    padding-bottom: calc(8.25rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @media (max-width: 760px) {
   body:has(.mobile-consult) .asbs-guide {
     bottom: calc(4.35rem + env(safe-area-inset-bottom, 0px));
