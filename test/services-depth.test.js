@@ -41,7 +41,7 @@ test("new service sections and sources are present", () => {
 });
 
 test("public dollar figures stay inside the cited set", () => {
-  const allowed = new Set(["15,000", "350,000", "25,000", "150,000", "35,000", "70", "9 million", "14 million"]);
+  const allowed = new Set(["15,000", "350,000", "25,000", "150,000", "35,000", "70", "9 million", "14 million", "149"]);
   const banned = ["$199", "$249", "$349", "free or paid", "from this site", "already described", "Boots to Business", "$70 million", "$80,000"];
   for (const file of pages) {
     for (const phrase of banned) assert.equal(html[file].includes(phrase), false, `${file} ${phrase}`);

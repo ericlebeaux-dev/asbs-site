@@ -149,7 +149,7 @@ export const PACKAGES = [
     id: "certification-support",
     name: "Certification support",
     price: "$599 each",
-    priceNote: "Per certification application, for example Texas HUB, VetCert, WOSB, or a local program. You submit; approval is decided by the agency.",
+    priceNote: "Per certification application, for example Texas HUB, WOSB, or a local program. Texas HUB registration is free. You submit; approval is decided by the agency.",
     customer: "A business preparing one certification application and wanting an eligibility checklist and a review before it submits.",
     deliverables: [
       "Eligibility and document checklist.",

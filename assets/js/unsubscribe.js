@@ -29,7 +29,7 @@
     if (intro) intro.hidden = true;
     if (confirm) {
       confirm.hidden = false;
-      confirm.textContent = message || "You are unsubscribed. ASBS will not send further pilot email to this address.";
+      confirm.textContent = "Done. You won't get more email from ASBS at this address.";
     }
     show("");
   }
@@ -38,15 +38,18 @@
   var email = String(params.get("e") || "").trim();
   var token = String(params.get("t") || "").trim();
   if (email && token) {
-    postUnsub({ email: email, token: token, confirm: true }).then(function (result) {
-      done(result.message);
+    if (form) form.hidden = true;
+    postUnsub({ email: email, token: token, confirm: true }).then(function () {
+      done();
     }).catch(function (error) {
+      if (confirm) confirm.hidden = true;
       if (form) form.hidden = false;
       show(error.message || "That unsubscribe link was not accepted.", "error");
     });
     return;
   }
 
+  if (confirm) confirm.hidden = true;
   if (form) form.hidden = false;
   form.addEventListener("submit", async function (event) {
     event.preventDefault();

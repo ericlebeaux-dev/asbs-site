@@ -64,7 +64,7 @@ test("public consulting pages do not publish package prices and checkout stays o
     assert.equal(html.toLowerCase().includes(blocked.toLowerCase()), false, blocked);
   }
   assert.equal(/online checkout is off/i.test(html), false);
-  assert.match(html, /Paid work begins only after a written engagement agreement/);
+  assert.match(html, /Paid work other than the bid packet review begins only after a written engagement agreement/);
   assert.match(html, /scope and fee are set in a written engagement agreement/i);
   assert.equal(html.includes("buy.stripe.com"), false);
   assert.match(read("assets/css/site.css"), /PROVISIONAL THEME/);
@@ -185,9 +185,9 @@ test("public pages and client scripts do not name Katy", () => {
   for (const file of files) {
     assert.equal(/katy/i.test(read(file)), false, file);
   }
-  assert.match(read("index.html"), /Veteran-led consulting · Greater Houston · San Antonio · Austin · DFW/);
-  assert.match(read("about.html"), /consulting firm in Greater Houston, San Antonio, Austin, and DFW, Texas\./);
-  assert.match(read("contact.html"), /in Greater Houston, San Antonio, Austin, and DFW, Texas\./);
+  assert.match(read("index.html"), /Texas Veteran-Owned Business \(Texas Veterans Commission verified\) · Greater Houston · San Antonio · Austin · DFW/);
+  assert.match(read("about.html"), /Greater Houston, San Antonio, Austin, and DFW, Texas/);
+  assert.match(read("contact.html"), /Greater Houston, Greater San Antonio, Greater Austin, and Greater DFW/);
   assert.match(read("services.html"), /Serving Greater Houston, Greater San Antonio, Greater Austin, and Greater DFW, including communities within about 50 miles of each\./);
   assert.match(read("index.html"), /Serving Greater Houston, San Antonio, Austin & DFW and surrounding areas/);
   assert.match(read("assets/js/forms.js"), /such as Dallas, TX/);
@@ -300,7 +300,8 @@ test("public titles and descriptions are unique and within search limits", () =>
   assert.match(read("assets/js/forms.js"), /turnstileToken/);
   assert.match(read("robots.txt"), /Sitemap: https:\/\/www\.americanstandardbusinesssolutions\.com\/sitemap\.xml/);
   const sitemap = read("sitemap.xml");
-  assert.equal((sitemap.match(/<lastmod>2026-11-11<\/lastmod>/g) || []).length, 11);
+  assert.equal((sitemap.match(/<lastmod>2026-11-11<\/lastmod>/g) || []).length, 10);
+  assert.match(sitemap, /https:\/\/www\.americanstandardbusinesssolutions\.com\/refunds\//);
   for (const blocked of ["packages.html", "thanks.html", "command.html", "dashboard.html", "index.html"]) {
     assert.equal(sitemap.includes(blocked), false, blocked);
   }

@@ -68,7 +68,7 @@ Required for a working preview:
 
 Email pilot pages, not linked from the main nav:
 
-- `/bid-review/` free bid review form, stored under `bidreview:` in KV
+- `/bid-review/` paid bid review form ($149), stored under `bidreview:` in KV
 - `/unsubscribe/` one-click unsubscribe, stored under `unsub:<email>`
 - `GET /api/unsubscribes` CSV export, send `Authorization: Bearer` with `ADMIN_TOKEN`
 - `node scripts/unsub-link.js <email>` prints the signed footer URL
@@ -78,6 +78,7 @@ Pilot env vars:
 - `UNSUB_SECRET` signs unsubscribe links. If it is unset, `/unsubscribe/` asks the visitor to type the email and confirm.
 - `ADMIN_TOKEN` protects the CSV export.
 - `UNSUB_BASE_URL` optional base for `scripts/unsub-link.js`. Default `https://asbs-site.pages.dev`.
+- `BID_REVIEW_PAY_URL` optional https payment link. After a bid review is saved, the page sends the visitor there. If it is unset, the page says ASBS will email a secure payment link.
 
 Mail, pick one path:
 

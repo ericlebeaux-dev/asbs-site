@@ -124,7 +124,6 @@ export function buildMessages(submission, { customerSent = true, customerConfirm
     "",
     customerClosing,
     "",
-    "Eric LeBeaux",
     "American Standard Business Solutions",
     "(281) 925-7980",
   ].join("\n");

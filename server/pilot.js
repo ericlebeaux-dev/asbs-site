@@ -26,6 +26,19 @@ function clientIp(request) {
     || "unknown";
 }
 
+function bidReviewPayUrl(env) {
+  const raw = String(env.BID_REVIEW_PAY_URL || "").trim();
+  if (!/^https:\/\/[^\s]+$/i.test(raw)) return "";
+  return raw;
+}
+
+function bidReviewMessage(payUrl) {
+  if (payUrl) {
+    return "Your bid review request was saved. Your review starts once payment clears. Continue to the secure payment page. A review can't promise an award, a contract, or a certification.";
+  }
+  return "Your bid review request was saved. We'll email you a secure payment link. Your review starts once payment clears. A review can't promise an award, a contract, or a certification.";
+}
+
 function allowRate(request, bucket, limit = 20) {
   const key = `${clientIp(request)}:${bucket}`;
   const now = Date.now();
@@ -99,10 +112,12 @@ export async function handlePilotRequest(request, env = {}, kvBinding) {
     }
     try {
       const body = await readBody(request);
+      const payUrl = bidReviewPayUrl(env);
       if (bidReviewQuietSpam(body)) {
         return json(201, {
           ok: true,
-          message: "Your free bid review request was received. This does not promise an award, a contract, or a reply time.",
+          message: bidReviewMessage(payUrl),
+          payUrl: payUrl || undefined,
         });
       }
       const fields = validateBidReview(body);
@@ -112,7 +127,8 @@ export async function handlePilotRequest(request, env = {}, kvBinding) {
         ok: true,
         id: record.id,
         email: { sent: mail.sent === true },
-        message: "Your free bid review request was received. ASBS will send a short written note. This does not promise an award, a contract, or a reply time.",
+        payUrl: payUrl || undefined,
+        message: bidReviewMessage(payUrl),
       });
     } catch (error) {
       return json(error.status || 500, {
@@ -150,7 +166,7 @@ export async function handlePilotRequest(request, env = {}, kvBinding) {
       return json(200, {
         ok: true,
         email: record.email,
-        message: "You are unsubscribed. ASBS will not send further pilot email to this address.",
+        message: "Done. You won't get more email from ASBS at this address.",
       });
     } catch (error) {
       return json(error.status || 500, { message: error.status ? error.message : "The unsubscribe request could not be saved." });

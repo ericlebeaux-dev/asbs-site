@@ -68,6 +68,7 @@ export async function saveBidReview(kv, fields, now = new Date()) {
     id,
     ...fields,
     createdAt: now.toISOString(),
+    payment: "pending",
   };
   await kv.put(`bidreview:${id}`, JSON.stringify(record));
   return record;
@@ -88,6 +89,7 @@ export function bidReviewMail(record) {
       `Solicitation: ${record.solicitation}`,
       `Agency: ${record.agency}`,
       `Review request: ${record.reviewRequest}`,
+      `Payment: ${record.payment || "pending"}`,
       record.src ? `Source: ${record.src}` : "",
       record.utmSource ? `UTM source: ${record.utmSource}` : "",
       record.utmMedium ? `UTM medium: ${record.utmMedium}` : "",

@@ -57,9 +57,20 @@ test("bid review and unsubscribe pages stay noindex and off the public lists", (
     assert.equal(html.includes("streetAddress"), false, file);
   }
   const review = read("bid-review/index.html");
-  assert.match(review, /past bid or an upcoming bid/);
-  assert.match(review, /short written note/);
-  assert.match(review, /does not promise an award, a contract, a certification, funding, or a reply time/);
+  assert.match(review, /Book a bid review/);
+  assert.match(review, /Send us a past or upcoming bid packet, and we'll send back a short written note with the 2 or 3 things we'd fix\. The review is \$149, and the full amount comes off the bid readiness kit if you go ahead\./);
+  assert.match(review, /Your review starts once payment clears\./);
+  assert.match(review, /A review can't promise an award, a contract, or a certification\./);
+  assert.match(review, /Texas Veteran-Owned Business \(Texas Veterans Commission verified\)/);
+  assert.match(review, /The consultation is free\. The bid packet review is \$149, and you'll get the written note within 3 business days after payment clears\. If we miss that window, you get a full refund\./);
+  assert.equal(/No charge|reply time|free bid review|free review/i.test(review), false);
+  const unsub = read("unsubscribe/index.html");
+  assert.match(unsub, /Enter your email to stop messages from ASBS\./);
+  assert.match(unsub, /Done\. You won't get more email from ASBS at this address\./);
+  assert.match(unsub, /id="unsubConfirm" hidden/);
+  assert.equal(/\bpilot\b/i.test(unsub), false);
+  assert.match(unsub, /\(281\) 925-7980/);
+  assert.match(review, /\(281\) 925-7980/);
   assert.equal(review.includes("SAM registration"), false);
   assert.equal(read("index.html").includes("bid-review"), false);
   assert.equal(read("index.html").includes("unsubscribe/"), false);
@@ -76,12 +87,25 @@ test("bid review stores a KV record and still succeeds when mail is off", async 
   });
   assert.equal(saved.status, 201);
   assert.equal(saved.data.ok, true);
+  assert.equal(saved.data.payUrl, undefined);
+  assert.match(saved.data.message, /We'll email you a secure payment link/);
   const raw = await kv.get(`bidreview:${saved.data.id}`);
   const record = JSON.parse(raw);
   assert.equal(record.email, "pilot.review@example.com");
+  assert.equal(record.payment, "pending");
   assert.equal(record.src, "email-pilot");
   assert.equal(record.utmSource, "newsletter");
   assert.equal(record.utmCampaign, "bid-review");
+});
+
+test("bid review returns the payment URL when BID_REVIEW_PAY_URL is set", async () => {
+  const kv = memoryPilotKv();
+  const saved = await call(kv, { BID_REVIEW_PAY_URL: "https://pay.example/bid-review" }, "/api/bid-review", {
+    body: bidPayload({ email: "pay.review@example.com" }),
+  });
+  assert.equal(saved.status, 201);
+  assert.equal(saved.data.payUrl, "https://pay.example/bid-review");
+  assert.match(saved.data.message, /payment clears/);
 });
 
 test("bid review honeypot looks successful and does not store", async () => {

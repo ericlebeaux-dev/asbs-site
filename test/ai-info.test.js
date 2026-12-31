@@ -29,8 +29,9 @@ test("llms.txt and ai-info publish only the approved contact facts", () => {
     assert.match(text, /American Standard Business Solutions/);
     assert.doesNotMatch(text, /\bEric\b|LeBeaux/);
     assert.match(text, /former Army Major/);
-    assert.match(text, /[Vv]eteran-owned/);
-    assert.match(text, /Texas-based/);
+    assert.match(text, /Texas Veteran-Owned Business \(Texas Veterans Commission verified\)/);
+    assert.match(text, /Texas-based|based in Texas|Based/);
+    assert.equal(/artificial intelligence|AI systems|for AI\b/i.test(text), false, `${file} mentions AI`);
     assert.match(text, /\(281\) 925-7980/);
     assert.match(text, /info@americanstandardbusinesssolutions.com/);
     assert.match(text, /Monday to Friday, 9:00 a\.m\. to 5:00 p\.m\. Central Time/);
@@ -40,7 +41,9 @@ test("llms.txt and ai-info publish only the approved contact facts", () => {
     assert.match(text, /Texas CMBL registered/);
     assert.match(text, /561210/);
     assert.match(text, /consultation is free/i);
-    assert.equal(/\$\d/.test(text), false, `${file} publishes a dollar amount`);
+    const amounts = [...text.matchAll(/\$([0-9][0-9,]*)/g)].map((match) => match[1]);
+    for (const amount of amounts) assert.equal(amount, "149", `${file} publishes $${amount}`);
+    assert.match(text, /The consultation is free\. The bid packet review is \$149\./);
     assert.equal(/guarantee(d|s)? (a |an )?(contract|award|certification|funding)/i.test(text), false, file);
   }
   assert.match(llms, /^# American Standard Business Solutions/m);

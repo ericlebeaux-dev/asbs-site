@@ -1,5 +1,5 @@
 /* Warm paper sections. Capability brass: royal footer and buttons,
-   Barlow Condensed headings, Barlow text, gold only as an edge. */
+   Georgia headings, Arial text, gold only as an edge. */
 
 :root {
   --asbs-paper: #f6f3ee;
@@ -18,7 +18,7 @@ button,
 input,
 select,
 textarea {
-  font-family: Barlow, "Segoe UI", sans-serif !important;
+  font-family: Arial, Helvetica, sans-serif !important;
 }
 
 body {
@@ -31,7 +31,7 @@ h2,
 h3,
 h4,
 header .font-extrabold {
-  font-family: "Barlow Condensed", Barlow, sans-serif !important;
+  font-family: Garamond, Georgia, "Times New Roman", serif !important;
   letter-spacing: 0.01em;
 }
 

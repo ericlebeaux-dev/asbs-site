@@ -3,6 +3,8 @@
   if (!form) return;
   var startedAt = Date.now();
   var alertBox = document.getElementById("formAlert");
+  var thanks = document.getElementById("paidThanks");
+  var intro = document.getElementById("bidReviewIntro");
 
   function show(message, kind) {
     if (!alertBox) return;
@@ -14,6 +16,14 @@
 
   function params() {
     try { return new URLSearchParams(location.search); } catch (error) { return new URLSearchParams(); }
+  }
+
+  if (params().get("paid") === "1") {
+    form.hidden = true;
+    if (intro) intro.hidden = true;
+    if (thanks) thanks.hidden = false;
+    show("Thank you. Your review starts once payment clears.", "ok");
+    return;
   }
 
   function attribution(body) {
@@ -45,7 +55,12 @@
     try {
       var result = await window.ASBS.apiFetch("/api/bid-review", { method: "POST", body: body });
       form.hidden = true;
-      show(result.message || "Your free bid review request was received.", "ok");
+      if (result.payUrl && /^https:\/\//i.test(result.payUrl)) {
+        show("Your request was saved. Opening the secure payment page.", "ok");
+        location.assign(result.payUrl);
+        return;
+      }
+      show(result.message || "We'll email you a secure payment link.", "ok");
     } catch (error) {
       show((error.message || "The request was not saved.") + " The form is still here. Call (281) 925-7980 if you need another way to reach ASBS.", "error");
       if (button) button.disabled = false;

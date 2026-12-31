@@ -14,8 +14,8 @@
       label: "Free Initial Consultation",
       keywords: ["free", "consultation", "consult", "book", "booking", "intake", "appointment", "meeting"],
       html:
-        "<p>The first consultation is free. There is no obligation to continue.</p>" +
-        "<p>Request it on the intake page. Office hours are Monday to Friday, 9:00 AM to 5:00 PM CT.</p>" +
+        "<p>The first consultation is free. There is no obligation to continue. The consultation is free. The bid packet review is $149.</p>" +
+        "<p>Request it on the intake page. Office hours are Monday to Friday, 9:00 a.m. to 5:00 p.m. CT.</p>" +
         "<p>Sending a request does not hire ASBS or reserve a time. A person confirms any conversation. This site does not promise a reply time.</p>" +
         "<p><a class=\"button\" href=\"intake.html\" data-track=\"consult_cta\">Request a free consultation</a></p>"
     },
@@ -24,7 +24,7 @@
       label: "Who We Serve",
       keywords: ["who", "serve", "veteran", "texas", "nationwide", "small business", "clients"],
       html:
-        "<p>ASBS is a Veteran-Owned, Texas-based firm. We work with small businesses in Texas and nationwide that are pursuing public-sector contracts.</p>" +
+        "<p>ASBS is a Texas Veteran-Owned Business (Texas Veterans Commission verified), based in Texas. We work with small businesses in Texas and nationwide that are pursuing public-sector contracts.</p>" +
         "<p>The service area includes Greater Houston, San Antonio, Austin, and DFW, and surrounding areas.</p>" +
         "<p><a href=\"about.html\">Read about ASBS</a></p>"
     },
@@ -34,7 +34,7 @@
       keywords: ["contact", "phone", "email", "hours", "call", "office", "reach"],
       html:
         "<p>Call <a href=\"tel:+12819257980\">(281) 925-7980</a> or email <a href=\"mailto:info@americanstandardbusinesssolutions.com\">info@americanstandardbusinesssolutions.com</a>.</p>" +
-        "<p>Office hours are Monday to Friday, 9:00 AM to 5:00 PM CT.</p>" +
+        "<p>Office hours are Monday to Friday, 9:00 a.m. to 5:00 p.m. CT.</p>" +
         "<p><a href=\"intake.html\">Request a free consultation</a></p>"
     },
     {
