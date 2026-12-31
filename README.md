@@ -98,7 +98,7 @@ Optional, same names as Render:
 - `DOCUMENSO_API_TOKEN`, `DOCUMENSO_TEMPLATE_ID`, `DOCUMENSO_BASE_URL`, `DOCUMENSO_DELETE_COMPLETED`
 - `ASBS_MIN_NOTICE_HOURS`, `ASBS_BUFFER_MINUTES`, `ASBS_SLOT_DAYS`
 
-`assets/js/config.js` still sends the live domain to the Render API. A `*.pages.dev` preview uses same-origin `/api`. Change that file only when the owner approves moving the public domain.
+`assets/js/config.js` sends the live GitHub Pages domain to `https://asbs-site.pages.dev`. A `*.pages.dev` preview uses same-origin `/api`. The custom domain stays on GitHub Pages until a later DNS change.
 
 Owner dashboard steps are in `docs/CLOUDFLARE_PAGES.md`.
 

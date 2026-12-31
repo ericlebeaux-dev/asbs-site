@@ -2,7 +2,7 @@
 
 This is a preparation guide. Do not create the Pages project, change DNS, or turn Render off until the owner approves a cutover.
 
-The current form host is the Render service `asbs-staging`. Mail today is not SMTP. `server/mail.js` sends with the Gmail API over HTTPS as `americanstandardsolutions@gmail.com`. Owner alerts go to `ASBS_NOTIFY_EMAIL`, which is `info@americanstandardbusinesssolutions.com`. Visitor confirmation mail stays off unless `ASBS_CUSTOMER_CONFIRMATIONS=1`.
+The live site stays on GitHub Pages. Its forms call `https://asbs-site.pages.dev/api`. The earlier Render service `asbs-staging` is not the form host for this setup. Mail today is not SMTP. `server/mail.js` sends with the Gmail API over HTTPS as `americanstandardsolutions@gmail.com`. Owner alerts go to `ASBS_NOTIFY_EMAIL`, which is `info@americanstandardbusinesssolutions.com`. Visitor confirmation mail stays off unless `ASBS_CUSTOMER_CONFIRMATIONS=1`.
 
 Pages Functions cannot open SMTP sockets. They can call HTTPS APIs. Keep Gmail API as the first choice. It is already in this repository, it is free, and it can send to the owner mailbox.
 
@@ -18,7 +18,7 @@ Pages Functions cannot open SMTP sockets. They can call HTTPS APIs. Keep Gmail A
 8. Add the environment variables listed in the README. Put secrets in the dashboard, not in git. For the email pilot, set `UNSUB_SECRET` and `ADMIN_TOKEN`. `BID_REVIEW_PAY_URL` defaults to the public Stripe link. Set it only to override that default.
 9. After the first preview deploy, open `/api/health` on the `pages.dev` host. `ok` should be true. On `asbs-site.pages.dev`, HubSpot intake defaults on with the public portal and form ids. `leads.hubspotEnabled` should be true. Do not add a HubSpot secret. When the custom domain moves to Cloudflare, add that hostname to the Pages HubSpot default list.
 
-Do not attach `www.americanstandardbusinesssolutions.com` until the owner approves DNS and the `config.js` change. The HubSpot hostname default currently covers only `asbs-site.pages.dev`.
+Do not attach `www.americanstandardbusinesssolutions.com` or change DNS until the owner approves that later step. The live domain can keep serving GitHub Pages while forms call the Pages Functions host. The HubSpot hostname default currently covers only `asbs-site.pages.dev`.
 
 ## Mail paths
 

@@ -1,6 +1,6 @@
 # Lead delivery
 
-The public site on `www.americanstandardbusinesssolutions.com` is static. Its forms call `https://asbs-staging.onrender.com` when the hostname is the production domain (`assets/js/config.js`). The Render service is named `asbs-staging`, `render.yaml` sets `ASBS_ENV=staging`, and auto-deploy is off. Do not change Render from this branch. Copy the values below into the Render Environment tab only when the owner deploys.
+The public site on `www.americanstandardbusinesssolutions.com` stays on GitHub Pages. Its forms call `https://asbs-site.pages.dev/api` when the hostname is the production domain (`assets/js/config.js`). Do not change Render or DNS from this branch.
 
 The local JSON file under `ASBS_DATA_DIR` is still written first. On Render's free plan that disk is ephemeral. It is not the system of record.
 

@@ -110,7 +110,7 @@ test("intake offers consulting topics without the withdrawn package menu", () =>
   assert.match(read("assets/js/forms.js"), /\/api\/intake/);
   assert.match(read("contact.html"), /id="contactForm"/);
   assert.match(read("contact.html"), /\/api\/inquiries|assets\/js\/forms\.js/);
-  assert.match(read("assets/js/config.js"), /asbs-staging\.onrender\.com/);
+  assert.match(read("assets/js/config.js"), /asbs-site\.pages\.dev/);
 });
 
 test("consultation page asks visitors to contact ASBS instead of picking a slot", () => {

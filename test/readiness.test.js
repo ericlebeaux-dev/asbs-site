@@ -43,5 +43,8 @@ test("public copy follows the standing wording, contact, font, and dash rules", 
   assert.equal(read("bid-review/index.html").includes("after payment clears"), false);
   assert.match(read("terms.html"), /within 3 business days after the client's payment and bid packet come in/);
   assert.match(read("refunds/index.html"), /within 3 business days after the client's payment and bid packet come in/);
-  assert.match(read("assets/js/config.js"), /https:\/\/asbs-staging\.onrender\.com/);
+  assert.match(read("assets/js/config.js"), /https:\/\/asbs-site\.pages\.dev/);
+  assert.equal(read("assets/js/config.js").includes("asbs-staging.onrender.com"), false);
+  assert.equal(read("assets/js/forms.js").includes("could not reach ASBS"), false);
+  assert.match(read("bid-review/index.html"), /https:\/\/www\.americanstandardbusinesssolutions\.com\//);
 });

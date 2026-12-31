@@ -14,11 +14,37 @@ import {
 
 const limits = new Map();
 
-function json(status, payload) {
+const PRODUCTION_ORIGINS = new Set([
+  "https://www.americanstandardbusinesssolutions.com",
+  "https://americanstandardbusinesssolutions.com",
+]);
+
+function corsHeaders(request) {
+  const origin = request.headers.get("Origin") || "";
+  if (!PRODUCTION_ORIGINS.has(origin)) return {};
+  return {
+    "Access-Control-Allow-Origin": origin,
+    Vary: "Origin",
+    "Access-Control-Allow-Credentials": "true",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400",
+  };
+}
+
+function json(status, payload, request) {
   return new Response(JSON.stringify(payload), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      ...corsHeaders(request),
+    },
   });
+}
+
+function empty(status, request) {
+  return new Response(null, { status, headers: corsHeaders(request) });
 }
 
 function clientIp(request) {
@@ -175,10 +201,10 @@ export async function handlePilotRequest(request, env = {}, kvBinding, options =
   const kv = pilotKv(kvBinding || env.ASBS_STORE);
 
   if (path === "/api/bid-review") {
-    if (request.method === "OPTIONS") return new Response(null, { status: 204 });
-    if (request.method !== "POST") return json(405, { message: "That method is not allowed." });
+    if (request.method === "OPTIONS") return empty(204, request);
+    if (request.method !== "POST") return json(405, { message: "That method is not allowed." }, request);
     if (!allowRate(request, "bid-review")) {
-      return json(429, { message: "Too many requests. Wait a few minutes and try again." });
+      return json(429, { message: "Too many requests. Wait a few minutes and try again." }, request);
     }
     try {
       const body = await readBody(request);
@@ -188,7 +214,7 @@ export async function handlePilotRequest(request, env = {}, kvBinding, options =
           ok: true,
           message: bidReviewMessage(payUrl),
           payUrl: payUrl || undefined,
-        });
+        }, request);
       }
       const fields = validateBidReview(body);
       const record = await saveBidReview(kv, fields);
@@ -200,22 +226,22 @@ export async function handlePilotRequest(request, env = {}, kvBinding, options =
         email: { sent: mail.sent === true },
         payUrl: payUrl || undefined,
         message: bidReviewMessage(payUrl),
-      });
+      }, request);
     } catch (error) {
       return json(error.status || 500, {
         message: error.status ? error.message : "Something went wrong. Nothing was saved.",
         fields: error.fields || undefined,
-      });
+      }, request);
     }
   }
 
   if (path === "/api/unsubscribe") {
-    if (request.method === "OPTIONS") return new Response(null, { status: 204 });
+    if (request.method === "OPTIONS") return empty(204, request);
     if (request.method !== "POST" && request.method !== "GET") {
-      return json(405, { message: "That method is not allowed." });
+      return json(405, { message: "That method is not allowed." }, request);
     }
     if (!allowRate(request, "unsubscribe", 30)) {
-      return json(429, { message: "Too many requests. Wait a few minutes and try again." });
+      return json(429, { message: "Too many requests. Wait a few minutes and try again." }, request);
     }
     try {
       const query = queryParams(request);
@@ -223,32 +249,32 @@ export async function handlePilotRequest(request, env = {}, kvBinding, options =
       const email = validEmail(query.email || body.email || body.e);
       const token = String(query.token || body.token || body.t || "").trim();
       const secret = String(env.UNSUB_SECRET || "").trim();
-      if (!email) return json(400, { message: "Enter a valid email address." });
+      if (!email) return json(400, { message: "Enter a valid email address." }, request);
       if (secret) {
         if (!tokensMatch(token, unsubToken(email, secret))) {
-          return json(403, { message: "That unsubscribe link was not accepted." });
+          return json(403, { message: "That unsubscribe link was not accepted." }, request);
         }
       } else if (body.confirm !== true && body.confirm !== "true" && body.confirm !== "on" && request.method !== "GET") {
-        return json(400, { message: "Confirm the email address to unsubscribe." });
+        return json(400, { message: "Confirm the email address to unsubscribe." }, request);
       } else if (!secret && request.method === "GET") {
-        return json(400, { message: "Type the email address and confirm to unsubscribe." });
+        return json(400, { message: "Type the email address and confirm to unsubscribe." }, request);
       }
       const record = await saveUnsubscribe(kv, email);
       return json(200, {
         ok: true,
         email: record.email,
         message: "Done. You won't get more email from ASBS at this address.",
-      });
+      }, request);
     } catch (error) {
-      return json(error.status || 500, { message: error.status ? error.message : "The unsubscribe request could not be saved." });
+      return json(error.status || 500, { message: error.status ? error.message : "The unsubscribe request could not be saved." }, request);
     }
   }
 
-  if (request.method !== "GET") return json(405, { message: "That method is not allowed." });
+  if (request.method !== "GET") return json(405, { message: "That method is not allowed." }, request);
   const expected = String(env.ADMIN_TOKEN || "").trim();
-  if (!expected) return json(503, { message: "The unsubscribe export is not configured." });
+  if (!expected) return json(503, { message: "The unsubscribe export is not configured." }, request);
   if (!tokensMatch(adminTokenFromRequest(request), expected)) {
-    return json(401, { message: "That admin token was not accepted." });
+    return json(401, { message: "That admin token was not accepted." }, request);
   }
   const rows = await listUnsubscribes(kv);
   return new Response(unsubscribesCsv(rows), {
@@ -257,6 +283,7 @@ export async function handlePilotRequest(request, env = {}, kvBinding, options =
       "Content-Type": "text/csv; charset=utf-8",
       "Cache-Control": "no-store",
       "Content-Disposition": "attachment; filename=\"unsubscribes.csv\"",
+      ...corsHeaders(request),
     },
   });
 }

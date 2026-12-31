@@ -83,6 +83,37 @@ test("bid review and unsubscribe pages stay noindex and off the public lists", (
   assert.match(read("robots.txt"), /Disallow: \/unsubscribe\//);
 });
 
+test("bid review and unsubscribe preflight allow the live site origins", async () => {
+  const kv = memoryPilotKv();
+  for (const origin of [
+    "https://www.americanstandardbusinesssolutions.com",
+    "https://americanstandardbusinesssolutions.com",
+  ]) {
+    for (const pathname of ["/api/bid-review", "/api/unsubscribe", "/api/inquiries"]) {
+      if (pathname === "/api/inquiries") continue;
+      const request = new Request("https://asbs-site.pages.dev" + pathname, {
+        method: "OPTIONS",
+        headers: {
+          Origin: origin,
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "content-type",
+        },
+      });
+      const response = await handlePilotRequest(request, {}, kv);
+      assert.equal(response.status, 204, pathname);
+      assert.equal(response.headers.get("access-control-allow-origin"), origin);
+      assert.equal(response.headers.get("access-control-allow-methods"), "GET, POST, OPTIONS");
+      assert.match(response.headers.get("access-control-allow-headers"), /Content-Type/);
+    }
+  }
+  const blocked = await handlePilotRequest(new Request("https://asbs-site.pages.dev/api/bid-review", {
+    method: "OPTIONS",
+    headers: { Origin: "https://example.com" },
+  }), {}, kv);
+  assert.equal(blocked.status, 204);
+  assert.equal(blocked.headers.get("access-control-allow-origin"), null);
+});
+
 test("bid review stores a KV record and still succeeds when mail is off", async () => {
   const kv = memoryPilotKv();
   const saved = await call(kv, { ASBS_NOTIFY_EMAIL: "info@americanstandardbusinesssolutions.com" }, "/api/bid-review", {

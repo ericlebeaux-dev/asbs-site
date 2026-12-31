@@ -534,9 +534,7 @@
     watchQuote();
     document.addEventListener("asbs:offline", function () {
       var alert = document.getElementById("formAlert");
-      if (alert && !document.getElementById("bookingForm")) {
-        window.ASBS.showMessage(alert, "The form could not reach ASBS. Call (281) 925-7980.", "error");
-      }
+      if (alert) alert.hidden = true;
     });
   });
 })();

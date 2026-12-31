@@ -92,6 +92,28 @@ test("pages runtime accepts an intake and records a mocked owner alert", async (
   assert.equal(store.snapshot().leads.length, 1);
 });
 
+test("live site origins can preflight the Pages inquiry API", async () => {
+  for (const origin of [
+    "https://www.americanstandardbusinesssolutions.com",
+    "https://americanstandardbusinesssolutions.com",
+  ]) {
+    const response = await onPagesRequest({
+      request: new Request("https://asbs-site.pages.dev/api/inquiries", {
+        method: "OPTIONS",
+        headers: {
+          Origin: origin,
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "content-type",
+        },
+      }),
+      env: {},
+    });
+    assert.equal(response.status, 204);
+    assert.equal(response.headers.get("access-control-allow-origin"), origin);
+    assert.match(response.headers.get("access-control-allow-headers"), /Content-Type/);
+  }
+});
+
 test("pages.dev defaults HubSpot on, and other hosts stay off unless configured", async () => {
   const preview = pagesHubSpotEnv(new Request("https://asbs-site.pages.dev/api/health"), {});
   assert.equal(preview.HUBSPOT_INTAKE_ENABLED, "1");
