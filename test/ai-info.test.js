@@ -28,7 +28,8 @@ test("llms.txt and ai-info publish only the approved contact facts", () => {
     forbidden(text, file);
     assert.match(text, /American Standard Business Solutions/);
     assert.doesNotMatch(text, /\bEric\b|LeBeaux/);
-    assert.match(text, /former Army Major/);
+    assert.equal(text.includes("Army Major"), false, `${file} names a personal rank`);
+    assert.equal(text.includes("23 years"), false, `${file} names a personal service length`);
     assert.match(text, /Texas Veteran-Owned Business \(Texas Veterans Commission verified\)/);
     assert.match(text, /Texas-based|based in Texas|Based/);
     assert.equal(/artificial intelligence|AI systems|for AI\b/i.test(text), false, `${file} mentions AI`);

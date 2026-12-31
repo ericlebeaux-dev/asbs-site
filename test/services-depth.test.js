@@ -27,9 +27,11 @@ test("new service sections and sources are present", () => {
     assert.match(html["bid-no-bid.html"], new RegExp(`id="${id}"`));
   }
   assert.match(html["about.html"], /id="background"/);
-  assert.match(html["about.html"], /former Army Major/);
   assert.match(html["about.html"], /not affiliated with or endorsed by the U\.S\. Army or the Department of Defense/);
-  assert.match(html["index.html"], /former Army Major/);
+  assert.equal(html["about.html"].includes("Army Major"), false);
+  assert.equal(html["index.html"].includes("Army Major"), false);
+  assert.equal(html["about.html"].includes("23 years"), false);
+  assert.equal(html["index.html"].includes("23 years"), false);
   assert.match(html["index.html"], /Texas CMBL registered/);
   assert.match(html["about.html"], /Texas CMBL registered/);
   for (const file of ["services.html", "contracting-readiness.html", "bid-no-bid.html"]) {

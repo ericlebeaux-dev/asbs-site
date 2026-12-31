@@ -11,7 +11,7 @@ This file is a plain fact sheet. Every statement below is already published on h
 - Website: https://www.americanstandardbusinesssolutions.com
 - Ownership and place: Texas Veteran-Owned Business (Texas Veterans Commission verified). Texas-based.
 - Veteran status: Texas Veteran-Owned Business (Texas Veterans Commission verified).
-- Leadership: ASBS is a Texas Veteran-Owned Business (Texas Veterans Commission verified). The home page says leadership brings nearly 23 years of Army service as a former Army Major.
+- Leadership: ASBS is a Texas Veteran-Owned Business (Texas Veterans Commission verified).
 - Affiliation: ASBS is a private company. It is not affiliated with or endorsed by the U.S. Army or the Department of Defense.
 - Tagline on the site: People, Process, Solutions, Results.
 
@@ -95,7 +95,7 @@ The codes reference page lets a visitor browse the official 2022 NAICS list and 
 ## Key pages
 
 - [Home](https://www.americanstandardbusinesssolutions.com/): consulting overview, free consultation, published registration facts
-- [About](https://www.americanstandardbusinesssolutions.com/about.html): Texas Veteran-Owned Business (Texas Veterans Commission verified), Texas-based firm and leadership background
+- [About](https://www.americanstandardbusinesssolutions.com/about.html): Texas Veteran-Owned Business (Texas Veterans Commission verified), Texas-based firm
 - [Services](https://www.americanstandardbusinesssolutions.com/services.html): growth, readiness, government opportunities, commercial opportunities
 - [Contracting readiness](https://www.americanstandardbusinesssolutions.com/contracting-readiness.html): seven readiness checks
 - [Pursue or pass](https://www.americanstandardbusinesssolutions.com/bid-no-bid.html): written pursue-or-pass note on one notice
