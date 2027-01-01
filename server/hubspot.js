@@ -5,6 +5,13 @@ export const HUBSPOT_FORM_GUID = "2f694034-1873-43f6-b6f8-f57264d7c5f8";
 export const HUBSPOT_TIMEOUT_MS = 8000;
 export const INTAKE_PAGE_URI = "https://www.americanstandardbusinesssolutions.com/intake.html";
 export const INTAKE_PAGE_NAME = "ASBS Intake";
+export const BID_REVIEW_PAGE_URI = "https://www.americanstandardbusinesssolutions.com/bid-review/";
+export const BID_REVIEW_PAGE_NAME = "ASBS Bid Review";
+
+const TRACKED_HUBSPOT_HOSTS = new Set([
+  "www.americanstandardbusinesssolutions.com",
+  "americanstandardbusinesssolutions.com",
+]);
 
 const INTEREST_LABELS = {
   operations: "Growth, expansion, and readiness",
@@ -65,6 +72,16 @@ export function pageUriFromReferer(referer) {
   } catch {
     return INTAKE_PAGE_URI;
   }
+}
+
+export function trackedHubSpotPageUri(pageUri, fallback = INTAKE_PAGE_URI) {
+  try {
+    const host = new URL(String(pageUri || "")).hostname;
+    if (TRACKED_HUBSPOT_HOSTS.has(host)) return String(pageUri);
+  } catch {
+    /* Untracked or invalid hosts fall back to a registered page. */
+  }
+  return fallback;
 }
 
 function text(value) {

@@ -6,6 +6,7 @@ import path from "node:path";
 import test from "node:test";
 import { createApp } from "../server/app.js";
 import {
+  BID_REVIEW_PAGE_URI,
   HUBSPOT_FORM_GUID,
   HUBSPOT_PORTAL_ID,
   HUBSPOT_TIMEOUT_MS,
@@ -17,6 +18,7 @@ import {
   splitName,
   scrubHubSpotDetail,
   submitIntakeToHubSpot,
+  trackedHubSpotPageUri,
 } from "../server/hubspot.js";
 import { validateIntake } from "../server/validate.js";
 
@@ -83,6 +85,10 @@ test("intake fields map to the public HubSpot form without a token or tracking c
   assert.equal(submission.fields.every((field) => field.objectTypeId === "0-1"), true);
   assert.equal(pageUriFromReferer(""), INTAKE_PAGE_URI);
   assert.equal(pageUriFromReferer("https://www.americanstandardbusinesssolutions.com/intake.html"), INTAKE_PAGE_URI);
+  assert.equal(trackedHubSpotPageUri("https://www.americanstandardbusinesssolutions.com/bid-review/", BID_REVIEW_PAGE_URI), "https://www.americanstandardbusinesssolutions.com/bid-review/");
+  assert.equal(trackedHubSpotPageUri("https://americanstandardbusinesssolutions.com/bid-review/", BID_REVIEW_PAGE_URI), "https://americanstandardbusinesssolutions.com/bid-review/");
+  assert.equal(trackedHubSpotPageUri("https://asbs-site.pages.dev/bid-review/", BID_REVIEW_PAGE_URI), BID_REVIEW_PAGE_URI);
+  assert.equal(trackedHubSpotPageUri("https://preview.asbs-site.pages.dev/bid-review/", BID_REVIEW_PAGE_URI), BID_REVIEW_PAGE_URI);
   assert.equal(hubspotConfigFromEnv({}).portalId, HUBSPOT_PORTAL_ID);
   assert.equal(hubspotConfigFromEnv({}).formGuid, HUBSPOT_FORM_GUID);
   assert.equal(HUBSPOT_TIMEOUT_MS, 8000);

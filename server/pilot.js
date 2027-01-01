@@ -1,5 +1,11 @@
 import { bidReviewMail, bidReviewQuietSpam, saveBidReview, validateBidReview } from "./bid-review.js";
-import { pageUriFromReferer, submitIntakeToHubSpot } from "./hubspot.js";
+import {
+  BID_REVIEW_PAGE_NAME,
+  BID_REVIEW_PAGE_URI,
+  pageUriFromReferer,
+  submitIntakeToHubSpot,
+  trackedHubSpotPageUri,
+} from "./hubspot.js";
 import { pagesMailerFromEnv } from "./pages-mail.js";
 import { pilotKv } from "./pilot-kv.js";
 import {
@@ -145,13 +151,8 @@ function bidReviewNotes(record) {
 
 function bidReviewPageUri(request) {
   const referer = request.headers.get("referer") || request.headers.get("referrer") || "";
-  if (referer) return pageUriFromReferer(referer);
-  try {
-    const url = new URL(request.url);
-    return `${url.origin}/bid-review/`;
-  } catch {
-    return "https://asbs-site.pages.dev/bid-review/";
-  }
+  if (!referer) return BID_REVIEW_PAGE_URI;
+  return trackedHubSpotPageUri(pageUriFromReferer(referer), BID_REVIEW_PAGE_URI);
 }
 
 async function forwardBidReview(env, record, request, kv, fetchImpl) {
@@ -174,7 +175,7 @@ async function forwardBidReview(env, record, request, kv, fetchImpl) {
       leadId: record.id,
       submittedAt: record.createdAt,
       pageUri: bidReviewPageUri(request),
-      pageName: "ASBS Bid Review",
+      pageName: BID_REVIEW_PAGE_NAME,
       env,
       fetchImpl: fetchImpl || globalThis.fetch,
     });

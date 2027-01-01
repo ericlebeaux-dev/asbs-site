@@ -6,7 +6,7 @@ import test from "node:test";
 import { handlePilotRequest } from "../server/pilot.js";
 import { memoryPilotKv } from "../server/pilot-kv.js";
 import { signedUnsubUrl, unsubToken } from "../server/unsubscribe.js";
-import { HUBSPOT_FORM_GUID, HUBSPOT_PORTAL_ID } from "../server/hubspot.js";
+import { BID_REVIEW_PAGE_URI, HUBSPOT_FORM_GUID, HUBSPOT_PORTAL_ID } from "../server/hubspot.js";
 
 const root = path.resolve(".");
 
@@ -260,6 +260,9 @@ test("bid review forwards an allowed HubSpot payload and still returns the pay U
   assert.match(fields.message, /Source: email-pilot/);
   assert.match(fields.message, /UTM source: newsletter/);
   assert.equal(calls[0].context.pageName, "ASBS Bid Review");
+  assert.equal(calls[0].context.pageUri, BID_REVIEW_PAGE_URI);
+  assert.equal("hutk" in calls[0].context, false);
+  assert.equal("ipAddress" in calls[0].context, false);
   const record = JSON.parse(await kv.get(`bidreview:${saved.data.id}`));
   assert.equal(record.hubspot.ok, true);
   assert.equal(record.payment, "pending");
@@ -301,6 +304,40 @@ test("bid review forwards an allowed HubSpot payload and still returns the pay U
   assert.equal(failedRecord.hubspot.ok, false);
   assert.deepEqual(failed.data.hubspot, { ok: false, status: 0, skipped: false, reason: null });
   assert.equal(JSON.stringify(failed.data).includes("detail"), false);
+});
+
+test("bid review sends HubSpot a tracked production page URI", async () => {
+  const enabled = {
+    HUBSPOT_INTAKE_ENABLED: "1",
+    HUBSPOT_PORTAL_ID: HUBSPOT_PORTAL_ID,
+    HUBSPOT_FORM_GUID: HUBSPOT_FORM_GUID,
+  };
+  const cases = [
+    { headers: {}, expected: BID_REVIEW_PAGE_URI },
+    {
+      headers: { Referer: "https://asbs-site.pages.dev/bid-review/" },
+      expected: BID_REVIEW_PAGE_URI,
+    },
+    {
+      headers: { Referer: "https://www.americanstandardbusinesssolutions.com/bid-review/" },
+      expected: "https://www.americanstandardbusinesssolutions.com/bid-review/",
+    },
+  ];
+  for (const [index, item] of cases.entries()) {
+    const calls = [];
+    const saved = await call(memoryPilotKv(), enabled, "/api/bid-review", {
+      headers: item.headers,
+      body: bidPayload({ email: `bid.pageuri.${index}@example.com` }),
+      fetchImpl: async (_url, init) => {
+        calls.push(JSON.parse(init.body));
+        return new Response("{}", { status: 200 });
+      },
+    });
+    assert.equal(saved.status, 201);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].context.pageUri, item.expected);
+    assert.equal(calls[0].context.pageName, "ASBS Bid Review");
+  }
 });
 
 test("bid review stores a scrubbed HubSpot error detail and logs spam and store failures without personal data", async () => {
