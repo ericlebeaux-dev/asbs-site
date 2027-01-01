@@ -182,14 +182,26 @@ async function forwardBidReview(env, record, request, kv, fetchImpl) {
     status.status = Number(result.status) || 0;
     status.skipped = result.skipped === true;
     status.reason = result.reason || null;
+    if (result.detail) status.detail = String(result.detail).slice(0, 500);
   } catch {
     status.reason = "unexpected";
   }
   record.hubspot = status;
   try {
     await kv.put(`bidreview:${record.id}`, JSON.stringify(record));
-  } catch { /* The visitor response still succeeds. */ }
+  } catch {
+    console.warn(JSON.stringify({ event: "bid_review_hubspot_store", leadId: record.id, ok: false }));
+  }
   return status;
+}
+
+function hubspotDelivery(status) {
+  return {
+    ok: status?.ok === true,
+    status: Number(status?.status) || 0,
+    skipped: status?.skipped === true,
+    reason: status?.reason || null,
+  };
 }
 
 export async function handlePilotRequest(request, env = {}, kvBinding, options = {}) {
@@ -210,6 +222,7 @@ export async function handlePilotRequest(request, env = {}, kvBinding, options =
       const body = await readBody(request);
       const payUrl = bidReviewPayUrl(env);
       if (bidReviewQuietSpam(body)) {
+        console.info(JSON.stringify({ event: "bid_review_spam", dropped: true }));
         return json(201, {
           ok: true,
           message: bidReviewMessage(payUrl),
@@ -219,13 +232,14 @@ export async function handlePilotRequest(request, env = {}, kvBinding, options =
       const fields = validateBidReview(body);
       const record = await saveBidReview(kv, fields);
       const mail = await notifyOwner(env, record);
-      await forwardBidReview(env, record, request, kv, options.fetchImpl);
+      const hubspot = hubspotDelivery(await forwardBidReview(env, record, request, kv, options.fetchImpl));
       return json(201, {
         ok: true,
         id: record.id,
         email: { sent: mail.sent === true },
         payUrl: payUrl || undefined,
         message: bidReviewMessage(payUrl),
+        hubspot,
       }, request);
     } catch (error) {
       return json(error.status || 500, {
