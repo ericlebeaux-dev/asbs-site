@@ -139,6 +139,21 @@ function failureKind(error) {
   return "network";
 }
 
+export function scrubHubSpotDetail(text) {
+  return String(text || "")
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[redacted]")
+    .replace(/\+?\d[\d\s().-]{7,}\d/g, "[redacted]")
+    .slice(0, 500);
+}
+
+async function hubSpotErrorDetail(response) {
+  try {
+    return scrubHubSpotDetail(await response.text());
+  } catch {
+    return "";
+  }
+}
+
 function logResult(log, leadId, result) {
   const entry = {
     event: "hubspot_intake",
@@ -243,7 +258,9 @@ export async function submitIntakeToHubSpot({
         last = { ok: false, status, error: "server" };
         continue;
       }
-      const result = { ok: status >= 200 && status < 300, status };
+      const ok = status >= 200 && status < 300;
+      const result = { ok, status };
+      if (!ok) result.detail = await hubSpotErrorDetail(response);
       logResult(log, leadId, result);
       return result;
     } catch (error) {

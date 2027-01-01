@@ -114,6 +114,54 @@ test("live site origins can preflight the Pages inquiry API", async () => {
   }
 });
 
+test("bid review returns 503 when ASBS_STORE is missing and intake still runs", async () => {
+  const missing = await onPagesRequest({
+    request: new Request("https://asbs-site.pages.dev/api/bid-review", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "https://www.americanstandardbusinesssolutions.com",
+      },
+      body: JSON.stringify({
+        name: "Test Customer",
+        company: "Example Consulting Co",
+        email: "missing.store@example.com",
+        solicitation: "FA3300-00-R-0001",
+        agency: "Example Agency",
+        reviewRequest: "Please review the packet.",
+        consent: true,
+      }),
+    }),
+    env: {},
+  });
+  const missingBody = await missing.json();
+  assert.equal(missing.status, 503);
+  assert.match(missingBody.message, /storage is not configured/);
+  assert.equal(missing.headers.get("access-control-allow-origin"), "https://www.americanstandardbusinesssolutions.com");
+
+  const intake = await onPagesRequest({
+    request: new Request("https://asbs-site.pages.dev/api/intake", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "Test Customer",
+        organization: "Example Consulting Co",
+        email: "intake.nostore@example.com",
+        phone: "(281) 555-0100",
+        consent: true,
+        company_url: "",
+        serviceInterest: "contracting-readiness",
+        leadSource: "website",
+      }),
+    }),
+    env: { HUBSPOT_INTAKE_ENABLED: "0" },
+    hubspotFetch: async () => {
+      throw new Error("HubSpot should stay off for this intake check");
+    },
+  });
+  assert.equal(intake.status, 201);
+});
+
 test("pages.dev defaults HubSpot on, and other hosts stay off unless configured", async () => {
   const preview = pagesHubSpotEnv(new Request("https://asbs-site.pages.dev/api/health"), {});
   assert.equal(preview.HUBSPOT_INTAKE_ENABLED, "1");

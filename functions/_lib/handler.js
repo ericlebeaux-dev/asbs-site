@@ -28,8 +28,35 @@ export function pagesHubSpotEnv(request, env = {}) {
   return merged;
 }
 
+function bidReviewPath(request) {
+  try {
+    const path = new URL(request.url).pathname.replace(/\/$/, "") || "/";
+    return path === "/api/bid-review";
+  } catch {
+    return false;
+  }
+}
+
+function missingStoreResponse(request) {
+  const origin = request.headers.get("Origin") || "";
+  const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
+  if (origin === "https://www.americanstandardbusinesssolutions.com" || origin === "https://americanstandardbusinesssolutions.com") {
+    headers["Access-Control-Allow-Origin"] = origin;
+    headers.Vary = "Origin";
+    headers["Access-Control-Allow-Credentials"] = "true";
+    headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS";
+    headers["Access-Control-Allow-Headers"] = "Content-Type";
+  }
+  return new Response(JSON.stringify({
+    message: "Bid review storage is not configured. Nothing was saved.",
+  }), { status: 503, headers });
+}
+
 export async function onPagesRequest(context) {
   const env = pagesHubSpotEnv(context.request, stringEnv(context.env));
+  if (bidReviewPath(context.request) && context.request.method !== "OPTIONS" && !context.env.ASBS_STORE) {
+    return missingStoreResponse(context.request);
+  }
   const pilot = await handlePilotRequest(context.request, env, context.env.ASBS_STORE, {
     fetchImpl: context.hubspotFetch,
   });

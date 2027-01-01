@@ -245,6 +245,8 @@ test("bid review forwards an allowed HubSpot payload and still returns the pay U
   });
   assert.equal(saved.status, 201);
   assert.equal(saved.data.payUrl, "https://buy.stripe.com/8x2bJ3bYI8ZfbjygnZafS07");
+  assert.deepEqual(saved.data.hubspot, { ok: true, status: 200, skipped: false, reason: null });
+  assert.equal("detail" in saved.data.hubspot, false);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].fields.every((field) => allowed.has(field.name)), true);
   const fields = Object.fromEntries(calls[0].fields.map((field) => [field.name, field.value]));
@@ -297,6 +299,63 @@ test("bid review forwards an allowed HubSpot payload and still returns the pay U
   assert.equal(failed.data.payUrl, "https://buy.stripe.com/8x2bJ3bYI8ZfbjygnZafS07");
   const failedRecord = JSON.parse(await failKv.get(`bidreview:${failed.data.id}`));
   assert.equal(failedRecord.hubspot.ok, false);
+  assert.deepEqual(failed.data.hubspot, { ok: false, status: 0, skipped: false, reason: null });
+  assert.equal(JSON.stringify(failed.data).includes("detail"), false);
+});
+
+test("bid review stores a scrubbed HubSpot error detail and logs spam and store failures without personal data", async () => {
+  const enabled = {
+    HUBSPOT_INTAKE_ENABLED: "1",
+    HUBSPOT_PORTAL_ID: HUBSPOT_PORTAL_ID,
+    HUBSPOT_FORM_GUID: HUBSPOT_FORM_GUID,
+  };
+  const kv = memoryPilotKv();
+  const rejected = await call(kv, enabled, "/api/bid-review", {
+    body: bidPayload({ email: "bid.detail@example.com", phone: "(281) 555-0199" }),
+    fetchImpl: async () => new Response("Rejected bid.detail@example.com (281) 555-0199", { status: 400 }),
+  });
+  assert.equal(rejected.status, 201);
+  assert.deepEqual(rejected.data.hubspot, { ok: false, status: 400, skipped: false, reason: null });
+  assert.equal(JSON.stringify(rejected.data).includes("bid.detail@example.com"), false);
+  assert.equal(JSON.stringify(rejected.data).includes("Rejected"), false);
+  const stored = JSON.parse(await kv.get(`bidreview:${rejected.data.id}`));
+  assert.match(stored.hubspot.detail, /\[redacted\]/);
+  assert.equal(stored.hubspot.detail.includes("bid.detail@example.com"), false);
+
+  const logs = [];
+  const originalInfo = console.info;
+  const originalWarn = console.warn;
+  console.info = (line) => logs.push(String(line));
+  console.warn = (line) => logs.push(String(line));
+  try {
+    const spam = await call(memoryPilotKv(), enabled, "/api/bid-review", {
+      body: bidPayload({ company_url: "https://spam.example", email: "bid.spam-log@example.com", name: "Spam Person" }),
+    });
+    assert.equal(spam.status, 201);
+
+    const failing = memoryPilotKv();
+    const originalPut = failing.put.bind(failing);
+    let writes = 0;
+    failing.put = async (key, value) => {
+      writes += 1;
+      if (writes > 1) throw new Error("kv write failed");
+      return originalPut(key, value);
+    };
+    const saved = await call(failing, enabled, "/api/bid-review", {
+      body: bidPayload({ email: "bid.store@example.com" }),
+      fetchImpl: async () => new Response("{}", { status: 200 }),
+    });
+    assert.equal(saved.status, 201);
+  } finally {
+    console.info = originalInfo;
+    console.warn = originalWarn;
+  }
+  const joined = logs.join("\n");
+  assert.match(joined, /bid_review_spam/);
+  assert.match(joined, /bid_review_hubspot_store/);
+  assert.equal(joined.includes("bid.spam-log@example.com"), false);
+  assert.equal(joined.includes("Spam Person"), false);
+  assert.equal(joined.includes("bid.store@example.com"), false);
 });
 
 test("unsubscribe does not forward to HubSpot", async () => {

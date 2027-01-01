@@ -15,6 +15,7 @@ import {
   hubspotConfigFromEnv,
   pageUriFromReferer,
   splitName,
+  scrubHubSpotDetail,
   submitIntakeToHubSpot,
 } from "../server/hubspot.js";
 import { validateIntake } from "../server/validate.js";
@@ -168,11 +169,40 @@ test("HubSpot retries once after a timeout or 5xx and does not retry a 4xx", asy
   assert.equal(rejected, 1);
   assert.equal(clientError.ok, false);
   assert.equal(clientError.status, 400);
+  assert.equal(clientError.detail, "no");
 
   const logged = JSON.stringify(logs);
   assert.equal(logged.includes("ada@example.com"), false);
   assert.equal(logged.includes("Ada Lovelace"), false);
   assert.equal(logs.every((entry) => entry.leadId === LEAD_ID && entry.event === "hubspot_intake"), true);
+});
+
+test("a rejected HubSpot response keeps a truncated error detail without PII", async () => {
+  const saved = intake({ name: "Ada Lovelace", email: "ada@example.com", notes: "Hello" });
+  const logs = [];
+  const long = `Invalid email ada@example.com and phone (281) 555-0100. ${"x".repeat(600)}`;
+  const result = await submitIntakeToHubSpot({
+    intake: saved,
+    leadId: LEAD_ID,
+    submittedAt: SUBMITTED,
+    env: {
+      HUBSPOT_INTAKE_ENABLED: "1",
+      HUBSPOT_PORTAL_ID: HUBSPOT_PORTAL_ID,
+      HUBSPOT_FORM_GUID: HUBSPOT_FORM_GUID,
+    },
+    log: (entry) => logs.push(entry),
+    fetchImpl: async () => new Response(long, { status: 400 }),
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 400);
+  assert.equal(result.detail.length <= 500, true);
+  assert.equal(result.detail.includes("ada@example.com"), false);
+  assert.equal(result.detail.includes("555-0100"), false);
+  assert.match(result.detail, /\[redacted\]/);
+  assert.equal(scrubHubSpotDetail("a".repeat(520)).length, 500);
+  const logged = JSON.stringify(logs);
+  assert.equal(logged.includes("ada@example.com"), false);
+  assert.equal(logged.includes(result.detail), false);
 });
 
 test("a HubSpot failure still saves the intake and records hubspotStatus", async () => {
